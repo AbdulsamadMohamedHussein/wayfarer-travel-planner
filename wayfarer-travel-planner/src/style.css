@@ -1,24 +1,34 @@
 :root {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #252a26;
-  background: #f3f4f2;
+  color: #2b2118;
+  background: #f7f2e9;
   color-scheme: light;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  --color-ink: #252a26;
-  --color-muted: #69716b;
-  --color-green: #2b6048;
-  --color-green-dark: #214a39;
-  --color-canvas: #f3f4f2;
-  --color-card: #ffffff;
-  --shadow-card: 0 4px 16px rgba(25, 32, 27, 0.06);
-  --van-primary-color: #2b6048;
-  --van-text-color: #252a26;
-  --van-text-color-2: #69716b;
-  --van-background: #f3f4f2;
+  /* Savanna palette: forest green for action, clay and amber for warmth. */
+  --color-ink: #2b2118;
+  --color-muted: #7d6a57;
+  --color-green: #23563d;
+  --color-green-dark: #173d2b;
+  --color-green-soft: #eaf0e5;
+  --color-clay: #bf5f31;
+  --color-amber: #a9701f;
+  --color-canvas: #f7f2e9;
+  --color-card: #fffdf8;
+  --color-line: rgba(43, 33, 24, 0.12);
+  --color-on-green: #fdf6ec;
+  --color-switch-off: rgba(43, 33, 24, 0.18);
+  --shadow-card: 0 6px 20px rgba(72, 52, 32, 0.08);
+  --gradient-deep: linear-gradient(150deg, #35724f 0%, #1e4c37 52%, #3b2a1c 100%);
+  --on-deep: #fdf6ec;
+  --on-deep-warm: #f2cd97;
+  --van-primary-color: #23563d;
+  --van-text-color: #2b2118;
+  --van-text-color-2: #7d6a57;
+  --van-background: #f7f2e9;
 }
 
 * {
@@ -266,35 +276,44 @@ textarea {
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-ink: #e7eae7;
-  --color-muted: #a9b0aa;
-  --color-green: #a3c8ad;
-  --color-green-dark: #dbe7de;
-  --color-canvas: #191c1a;
-  --color-card: #222623;
+  --color-ink: #f4ece0;
+  --color-muted: #b5a48f;
+  --color-green: #96c9a7;
+  --color-green-dark: #d8ebd9;
+  --color-green-soft: #26332b;
+  --color-clay: #e08a58;
+  --color-amber: #e6b774;
+  --color-canvas: #171310;
+  --color-card: #221c16;
+  --color-line: rgba(244, 236, 224, 0.14);
+  --color-on-green: #14261c;
+  --color-switch-off: rgba(244, 236, 224, 0.24);
   --shadow-card: none;
-  --van-primary-color: #a3c8ad;
-  --van-background: #191c1a;
-  --van-background-2: #222623;
-  --van-text-color: #e7eae7;
-  --van-text-color-2: #a9b0aa;
-  --van-border-color: #393e3a;
-  --van-cell-background: #222623;
-  --van-nav-bar-background: #222623;
-  --van-nav-bar-title-text-color: #e7eae7;
-  --van-popup-background: #222623;
-  --van-picker-background: #222623;
-  --van-picker-option-text-color: #e7eae7;
-  --van-field-input-text-color: #e7eae7;
-  --van-field-placeholder-text-color: #929a94;
-  background: #191c1a;
-  color: #e7eae7;
+  --gradient-deep: linear-gradient(150deg, #2f6a4b 0%, #1b4532 52%, #2b1e14 100%);
+  --on-deep: #fdf6ec;
+  --on-deep-warm: #f2cd97;
+  --van-primary-color: #96c9a7;
+  --van-background: #171310;
+  --van-background-2: #221c16;
+  --van-text-color: #f4ece0;
+  --van-text-color-2: #b5a48f;
+  --van-border-color: #3a3128;
+  --van-cell-background: #221c16;
+  --van-nav-bar-background: #221c16;
+  --van-nav-bar-title-text-color: #f4ece0;
+  --van-popup-background: #221c16;
+  --van-picker-background: #221c16;
+  --van-picker-option-text-color: #f4ece0;
+  --van-field-input-text-color: #f4ece0;
+  --van-field-placeholder-text-color: #9c8b77;
+  background: #171310;
+  color: #f4ece0;
 }
 
 :root[data-theme="dark"] body,
 :root[data-theme="dark"] #app {
-  background: #191c1a;
-  color: #e7eae7;
+  background: #171310;
+  color: #f4ece0;
 }
 
 :root[data-theme="dark"] .van-nav-bar,
@@ -304,25 +323,25 @@ textarea {
 :root[data-theme="dark"] .van-popup,
 :root[data-theme="dark"] .van-collapse-item__content,
 :root[data-theme="dark"] .van-collapse-item__title {
-  background: #222623;
-  color: #e7eae7;
+  background: #221c16;
+  color: #f4ece0;
 }
 
 :root[data-theme="dark"] .van-field__control,
 :root[data-theme="dark"] .van-cell__value,
 :root[data-theme="dark"] .van-cell__title {
-  color: #e7eae7;
+  color: #f4ece0;
 }
 
 :root[data-theme="dark"] .van-tabbar {
-  border-top-color: #393e3a;
-  background: #222623 !important;
+  border-top-color: #3a3128;
+  background: #221c16 !important;
 }
 
 :root[data-theme="dark"] .van-tabbar-item {
-  color: #a9b0aa !important;
+  color: #b5a48f !important;
 }
 
 :root[data-theme="dark"] .van-tabbar-item--active {
-  color: #a3c8ad !important;
+  color: #96c9a7 !important;
 }

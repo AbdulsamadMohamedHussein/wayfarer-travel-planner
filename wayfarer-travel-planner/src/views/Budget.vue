@@ -246,9 +246,9 @@ const askGuide = () => {
   margin-top: 16px;
   padding: 22px;
   border-radius: 22px;
-  background: linear-gradient(150deg, var(--color-green) 0%, #17382b 100%);
+  background: var(--gradient-deep);
   box-shadow: var(--shadow-card);
-  color: #f4f7f3;
+  color: var(--on-deep);
 }
 
 .summary-head {
@@ -287,7 +287,7 @@ const askGuide = () => {
   gap: 10px;
   margin: 16px 0 0;
   padding-top: 14px;
-  border-top: 1px solid rgba(244, 247, 243, 0.18);
+  border-top: 1px solid rgba(253, 246, 236, 0.24);
 }
 
 .summary-grid dt {
@@ -314,10 +314,10 @@ const askGuide = () => {
   align-items: center;
   gap: 6px;
   padding: 9px 14px;
-  border: 1px solid rgba(244, 247, 243, 0.28);
+  border: 1px solid rgba(253, 246, 236, 0.3);
   border-radius: 999px;
-  background: rgba(244, 247, 243, 0.08);
-  color: #f4f7f3;
+  background: rgba(253, 246, 236, 0.1);
+  color: var(--on-deep);
   font: inherit;
   font-size: 12.5px;
   font-weight: 600;
@@ -382,7 +382,7 @@ const askGuide = () => {
   margin: 7px 0 6px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgba(37, 42, 38, 0.08);
+  background: var(--color-line);
 }
 
 .bar-fill {
@@ -400,7 +400,7 @@ const askGuide = () => {
 
 .day-row {
   padding: 12px 0;
-  border-top: 1px solid rgba(37, 42, 38, 0.08);
+  border-top: 1px solid var(--color-line);
 }
 
 .day-row header {
@@ -465,13 +465,13 @@ const askGuide = () => {
   align-items: baseline;
   gap: 4px 10px;
   padding: 10px 0;
-  border-top: 1px solid rgba(37, 42, 38, 0.08);
+  border-top: 1px solid var(--color-line);
 }
 
 .buy-kind {
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(43, 96, 72, 0.1);
+  background: var(--color-green-soft);
   color: var(--color-green);
   font-size: 10px;
   font-weight: 700;
@@ -502,7 +502,7 @@ const askGuide = () => {
   justify-content: space-between;
   gap: 12px;
   padding: 10px 0;
-  border-top: 1px solid rgba(37, 42, 38, 0.08);
+  border-top: 1px solid var(--color-line);
   font-size: 13px;
 }
 
@@ -540,7 +540,7 @@ const askGuide = () => {
 .disclaimer {
   margin: 14px 0 0;
   padding-top: 12px;
-  border-top: 1px solid rgba(37, 42, 38, 0.08);
+  border-top: 1px solid var(--color-line);
   color: var(--color-muted);
   font-size: 11.5px;
   line-height: 1.5;
@@ -557,7 +557,7 @@ const askGuide = () => {
   border: 0;
   border-radius: 16px;
   background: var(--color-green);
-  color: #f6f8f5;
+  color: var(--color-on-green);
   font: inherit;
   font-size: 14.5px;
   font-weight: 650;
@@ -570,7 +570,7 @@ const askGuide = () => {
   justify-content: center;
   gap: 6px;
   padding: 14px;
-  border: 1px solid rgba(37, 42, 38, 0.14);
+  border: 1px solid var(--color-line);
   border-radius: 16px;
   background: transparent;
   color: var(--color-ink);
@@ -578,26 +578,6 @@ const askGuide = () => {
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-}
-
-:root[data-theme="dark"] .panel,
-:root[data-theme="dark"] .bar-track {
-  border-color: rgba(231, 234, 231, 0.12);
-}
-
-:root[data-theme="dark"] .bar-track {
-  background: rgba(231, 234, 231, 0.12);
-}
-
-:root[data-theme="dark"] .buy-list li,
-:root[data-theme="dark"] .compare-list li,
-:root[data-theme="dark"] .day-row,
-:root[data-theme="dark"] .disclaimer {
-  border-color: rgba(231, 234, 231, 0.1);
-}
-
-:root[data-theme="dark"] .ghost-button {
-  border-color: rgba(231, 234, 231, 0.18);
 }
 
 @media (min-width: 720px) {

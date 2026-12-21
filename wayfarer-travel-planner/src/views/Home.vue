@@ -487,7 +487,7 @@ watch(plan, (value) => {
   width: 38px;
   height: 38px;
   place-items: center;
-  border: 1px solid rgba(37, 42, 38, 0.12);
+  border: 1px solid var(--color-line);
   border-radius: 50%;
   background: var(--color-card);
   color: var(--color-ink);
@@ -507,7 +507,7 @@ watch(plan, (value) => {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--color-green);
+  color: var(--color-clay);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -545,9 +545,9 @@ watch(plan, (value) => {
   margin-top: 20px;
   padding: 20px;
   border-radius: 20px;
-  background: linear-gradient(150deg, var(--color-green) 0%, #17382b 100%);
+  background: var(--gradient-deep);
   box-shadow: var(--shadow-card);
-  color: #f4f7f3;
+  color: var(--on-deep);
 }
 
 .estimate-main {
@@ -557,10 +557,10 @@ watch(plan, (value) => {
 }
 
 .estimate-label {
+  color: var(--on-deep-warm);
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  opacity: 0.72;
 }
 
 .estimate-main strong {
@@ -580,7 +580,7 @@ watch(plan, (value) => {
   gap: 10px;
   margin: 0;
   padding-top: 14px;
-  border-top: 1px solid rgba(244, 247, 243, 0.18);
+  border-top: 1px solid rgba(253, 246, 236, 0.24);
 }
 
 .estimate-facts dt {
@@ -612,7 +612,7 @@ watch(plan, (value) => {
 }
 
 .section-kicker {
-  color: var(--color-green);
+  color: var(--color-clay);
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -637,7 +637,7 @@ watch(plan, (value) => {
   flex-direction: column;
   gap: 8px;
   padding: 14px;
-  border: 1px solid rgba(37, 42, 38, 0.1);
+  border: 1px solid var(--color-line);
   border-radius: 16px;
 }
 
@@ -659,7 +659,7 @@ watch(plan, (value) => {
 .counter-control button {
   width: 34px;
   height: 34px;
-  border: 1px solid rgba(37, 42, 38, 0.14);
+  border: 1px solid var(--color-line);
   border-radius: 50%;
   background: transparent;
   color: var(--color-ink);
@@ -705,7 +705,7 @@ watch(plan, (value) => {
   display: grid;
   gap: 2px;
   padding: 14px 16px;
-  border: 1px solid rgba(37, 42, 38, 0.12);
+  border: 1px solid var(--color-line);
   border-radius: 16px;
   background: transparent;
   color: inherit;
@@ -716,7 +716,7 @@ watch(plan, (value) => {
 
 .style-option.selected {
   border-color: var(--color-green);
-  background: rgba(43, 96, 72, 0.06);
+  background: var(--color-green-soft);
 }
 
 .style-name {
@@ -746,7 +746,7 @@ watch(plan, (value) => {
   display: grid;
   gap: 2px;
   padding: 10px 12px;
-  border: 1px solid rgba(37, 42, 38, 0.12);
+  border: 1px solid var(--color-line);
   border-radius: 14px;
   background: transparent;
   color: inherit;
@@ -757,7 +757,7 @@ watch(plan, (value) => {
 
 .area-option.selected {
   border-color: var(--color-green);
-  background: rgba(43, 96, 72, 0.06);
+  background: var(--color-green-soft);
 }
 
 .area-name {
@@ -819,7 +819,7 @@ watch(plan, (value) => {
 
 .chip {
   padding: 9px 14px;
-  border: 1px solid rgba(37, 42, 38, 0.14);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
   background: transparent;
   color: inherit;
@@ -832,7 +832,7 @@ watch(plan, (value) => {
 .chip.selected {
   border-color: var(--color-green);
   background: var(--color-green);
-  color: #f6f8f5;
+  color: var(--color-on-green);
 }
 
 .field-hint {
@@ -848,7 +848,7 @@ watch(plan, (value) => {
   width: 100%;
   padding: 13px 0;
   border: 0;
-  border-top: 1px solid rgba(37, 42, 38, 0.08);
+  border-top: 1px solid var(--color-line);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -889,14 +889,14 @@ watch(plan, (value) => {
   flex: 0 0 auto;
   padding: 2px;
   border-radius: 999px;
-  background: rgba(37, 42, 38, 0.18);
+  background: var(--color-switch-off);
 }
 
 .toggle-switch span {
   width: 19px;
   height: 19px;
   border-radius: 50%;
-  background: #fff;
+  background: #fffdf8;
   transition: transform 180ms ease;
 }
 
@@ -947,7 +947,7 @@ watch(plan, (value) => {
   gap: 12px;
   margin: 0 0 14px;
   padding: 12px 14px;
-  border: 1px solid rgba(37, 42, 38, 0.12);
+  border: 1px solid var(--color-line);
   border-radius: 14px;
   background: var(--color-card);
 }
@@ -974,7 +974,7 @@ watch(plan, (value) => {
   border: 0;
   border-radius: 9px;
   background: var(--color-green);
-  color: #f6f8f5;
+  color: var(--color-on-green);
   font: inherit;
   font-size: 11px;
   font-weight: 700;
@@ -993,7 +993,7 @@ watch(plan, (value) => {
   max-width: 1200px;
   margin: 0 auto;
   padding: 12px 20px;
-  border-top: 1px solid rgba(37, 42, 38, 0.1);
+  border-top: 1px solid var(--color-line);
   background: var(--color-card);
 }
 
@@ -1022,7 +1022,7 @@ watch(plan, (value) => {
   border: 0;
   border-radius: 14px;
   background: var(--color-green);
-  color: #f6f8f5;
+  color: var(--color-on-green);
   font-size: 14px;
   font-weight: 650;
   white-space: nowrap;
@@ -1042,25 +1042,9 @@ watch(plan, (value) => {
   text-align: center;
 }
 
-:root[data-theme="dark"] .counter,
-:root[data-theme="dark"] .style-option,
-:root[data-theme="dark"] .area-option,
-:root[data-theme="dark"] .chip {
-  border-color: rgba(231, 234, 231, 0.16);
-}
-
-:root[data-theme="dark"] .style-option.selected,
-:root[data-theme="dark"] .area-option.selected {
-  background: rgba(163, 200, 173, 0.1);
-}
-
-:root[data-theme="dark"] .theme-toggle {
-  border-color: rgba(231, 234, 231, 0.16);
-}
-
-:root[data-theme="dark"] .toggle-row,
-:root[data-theme="dark"] .sticky-cta {
-  border-color: rgba(231, 234, 231, 0.12);
+:root[data-theme="dark"] .estimate-usd,
+:root[data-theme="dark"] .estimate-facts dt {
+  opacity: 0.8;
 }
 
 @media (min-width: 720px) {
@@ -1283,7 +1267,7 @@ watch(plan, (value) => {
     max-width: none;
     margin: 20px 0 0;
     padding: 20px;
-    border: 1px solid rgba(37, 42, 38, 0.1);
+    border: 1px solid var(--color-line);
     border-radius: 20px;
     box-shadow: var(--shadow-card);
   }

@@ -92,14 +92,14 @@ const formatTime = computed(() => {
 }
 
 .user-message .bubble-content {
-  background: #1989fa;
-  color: #fff;
+  background: var(--color-green);
+  color: var(--color-on-green);
   border-bottom-right-radius: 4px;
 }
 
 .ai-message .bubble-content {
-  background: #f5f5f5;
-  color: #323233;
+  background: var(--color-canvas);
+  color: var(--color-ink);
   border-bottom-left-radius: 4px;
 }
 
@@ -133,7 +133,7 @@ const formatTime = computed(() => {
 }
 
 .message-text :deep(a) {
-  color: #28745a;
+  color: var(--color-green);
   text-decoration: underline;
 }
 
@@ -141,13 +141,13 @@ const formatTime = computed(() => {
   overflow-x: auto;
   padding: 10px;
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.06);
+  background: var(--color-line);
   white-space: pre-wrap;
 }
 
 .message-time {
   font-size: 11px;
-  color: #999;
+  color: var(--color-muted);
   margin-top: 4px;
   padding: 0 4px;
 }
@@ -158,10 +158,10 @@ const formatTime = computed(() => {
   gap: 5px;
   margin-top: 7px;
   padding: 6px 9px;
-  border: 1px solid #dfe7df;
+  border: 1px solid var(--color-line);
   border-radius: 999px;
   background: transparent;
-  color: #4b7256;
+  color: var(--color-green);
   font-size: 11px;
 }
 
@@ -169,19 +169,5 @@ const formatTime = computed(() => {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-:global([data-theme="dark"] .ai-message .bubble-content) {
-  background: #263943;
-  color: #e0ecee;
-}
-
-:global([data-theme="dark"] .message-time) {
-  color: #9aadb4;
-}
-
-:global([data-theme="dark"] .continue-button) {
-  border-color: #405660;
-  color: #a5ddd4;
 }
 </style>

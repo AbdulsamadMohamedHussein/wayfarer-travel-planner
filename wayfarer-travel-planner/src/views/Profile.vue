@@ -114,8 +114,8 @@ const startAnotherAccount = async () => {
 .settings-page {
   min-height: 100vh;
   padding: 30px 22px 90px;
-  background: #f7f8f4;
-  color: #23352e;
+  background: var(--color-canvas);
+  color: var(--color-ink);
 }
 
 .settings-header {
@@ -130,8 +130,8 @@ const startAnotherAccount = async () => {
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  background: #e8f1e8;
-  color: #347352;
+  background: var(--color-green-soft);
+  color: var(--color-green);
 }
 
 .settings-mark {
@@ -146,7 +146,7 @@ const startAnotherAccount = async () => {
 
 .settings-eyebrow {
   margin: 0;
-  color: #7d8b80;
+  color: var(--color-muted);
   font-size: 9px;
   font-weight: 750;
   letter-spacing: 1.4px;
@@ -154,7 +154,7 @@ const startAnotherAccount = async () => {
 
 .settings-copy h1 {
   margin: 2px 0 0;
-  color: #23352e;
+  color: var(--color-ink);
   font-size: 25px;
   font-weight: 650;
   letter-spacing: -0.8px;
@@ -162,7 +162,7 @@ const startAnotherAccount = async () => {
 
 .settings-intro {
   margin: 4px 0 0;
-  color: #78837c;
+  color: var(--color-muted);
   font-size: 12px;
 }
 
@@ -171,9 +171,9 @@ const startAnotherAccount = async () => {
   align-items: center;
   gap: 12px;
   padding: 15px 13px;
-  border: 1px solid #e8ece8;
+  border: 1px solid var(--color-line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--color-card);
 }
 
 .account-card {
@@ -182,9 +182,9 @@ const startAnotherAccount = async () => {
   gap: 12px;
   margin-bottom: 12px;
   padding: 14px 13px;
-  border: 1px solid #e8ece8;
+  border: 1px solid var(--color-line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--color-card);
 }
 
 .account-icon {
@@ -194,8 +194,8 @@ const startAnotherAccount = async () => {
   flex: 0 0 auto;
   place-items: center;
   border-radius: 8px;
-  background: #e8f1e8;
-  color: #347352;
+  background: var(--color-green-soft);
+  color: var(--color-green);
   font-size: 17px;
 }
 
@@ -206,7 +206,7 @@ const startAnotherAccount = async () => {
 
 .account-copy h2 {
   margin: 0;
-  color: #283a31;
+  color: var(--color-ink);
   font-size: 13px;
   font-weight: 650;
 }
@@ -214,22 +214,22 @@ const startAnotherAccount = async () => {
 .account-copy p {
   overflow-wrap: anywhere;
   margin: 3px 0 0;
-  color: #929e95;
+  color: var(--color-muted);
   font-size: 9px;
   line-height: 1.45;
 }
 
 .account-copy .account-mail {
-  color: #7d8b80;
+  color: var(--color-muted);
 }
 
 .account-action {
   max-width: 125px;
   padding: 8px 10px;
-  border: 1px solid #dfe9df;
+  border: 1px solid var(--color-line);
   border-radius: 7px;
-  background: #f5f8f2;
-  color: #28745a;
+  background: var(--color-green-soft);
+  color: var(--color-green);
   font-size: 10px;
   font-weight: 700;
 }
@@ -243,13 +243,13 @@ const startAnotherAccount = async () => {
 .account-action-ghost {
   border-color: transparent;
   background: transparent;
-  color: #7d8b80;
+  color: var(--color-muted);
 }
 
 .account-action-primary {
   border-color: transparent;
-  background: #28745a;
-  color: #fff;
+  background: var(--color-green);
+  color: var(--color-on-green);
 }
 
 .settings-section-icon {
@@ -266,24 +266,24 @@ const startAnotherAccount = async () => {
 
 .settings-section-copy h2 {
   margin: 0;
-  color: #283a31;
+  color: var(--color-ink);
   font-size: 13px;
   font-weight: 650;
 }
 
 .settings-section-copy p {
   margin: 2px 0 0;
-  color: #929e95;
+  color: var(--color-muted);
   font-size: 9px;
 }
 
 .language-select {
   max-width: 118px;
   padding: 8px 24px 8px 9px;
-  border: 1px solid #e5ebe5;
+  border: 1px solid var(--color-line);
   border-radius: 9px;
-  background: #fbfcfa;
-  color: #354a3c;
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-size: 11px;
 }
 
@@ -373,49 +373,5 @@ const startAnotherAccount = async () => {
   }
 }
 
-:global([data-theme="dark"] .settings-page) {
-  background: #111a22;
-  color: #e9f1f3;
-}
-
-:global([data-theme="dark"] .settings-copy h1),
-:global([data-theme="dark"] .settings-section-copy h2) {
-  color: #e9f1f3;
-}
-
-:global([data-theme="dark"] .settings-card),
-:global([data-theme="dark"] .account-card) {
-  border-color: #354550;
-  background: #1b2731;
-  color: #d4e0e3;
-}
-
-:global([data-theme="dark"] .settings-mark),
-:global([data-theme="dark"] .settings-section-icon),
-:global([data-theme="dark"] .account-icon) {
-  background: #263e43;
-  color: #74c8bd;
-}
-
-:global([data-theme="dark"] .language-select) {
-  border-color: #405660;
-  background: #111a22;
-  color: #e9f1f3;
-}
-
-:global([data-theme="dark"] .settings-intro),
-:global([data-theme="dark"] .settings-section-copy p),
-:global([data-theme="dark"] .account-copy p) {
-  color: #9aadb4;
-}
-
-:global([data-theme="dark"] .account-copy h2) {
-  color: #e9f1f3;
-}
-
-:global([data-theme="dark"] .account-action) {
-  border-color: #405660;
-  background: #263943;
-  color: #74c8bd;
-}
+/* Surfaces and text follow the shared palette in both themes. */
 </style>

@@ -276,9 +276,9 @@ onMounted(() => {
 .prompt-export {
   margin: 0 0 16px;
   padding: 12px;
-  border: 1px solid #e4e9e4;
+  border: 1px solid var(--color-line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--color-card);
 }
 
 .prompt-export-heading {
@@ -290,7 +290,7 @@ onMounted(() => {
 .prompt-export-heading strong {
   min-width: 0;
   flex: 1;
-  color: #31483a;
+  color: var(--color-ink);
   font-size: 12px;
 }
 
@@ -298,18 +298,18 @@ onMounted(() => {
 .copy-prompt-button {
   flex: 0 0 auto;
   padding: 7px 9px;
-  border: 1px solid #dfe7df;
+  border: 1px solid var(--color-line);
   border-radius: 7px;
-  background: #fff;
-  color: #397052;
+  background: var(--color-card);
+  color: var(--color-green);
   font-size: 10px;
   font-weight: 650;
 }
 
 .copy-prompt-button {
-  border-color: #28745a;
-  background: #28745a;
-  color: #fff;
+  border-color: var(--color-green);
+  background: var(--color-green);
+  color: var(--color-on-green);
 }
 
 .prompt-text {
@@ -318,8 +318,8 @@ onMounted(() => {
   margin: 11px 0 0;
   padding: 10px;
   border-radius: 7px;
-  background: #f4f6f2;
-  color: #34443a;
+  background: var(--color-canvas);
+  color: var(--color-ink);
   font-family: inherit;
   font-size: 10px;
   line-height: 1.55;
@@ -344,7 +344,7 @@ onMounted(() => {
 
 .quick-title {
   font-size: 14px;
-  color: #999;
+  color: var(--color-muted);
   margin-bottom: 16px;
 }
 
@@ -353,8 +353,8 @@ onMounted(() => {
   padding: 8px 12px;
   border: 0;
   border-radius: 999px;
-  background: #f1f3f5;
-  color: #323233;
+  background: var(--color-green-soft);
+  color: var(--color-green);
   cursor: pointer;
 }
 
@@ -369,7 +369,7 @@ onMounted(() => {
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
-  color: #999;
+  color: var(--color-muted);
   font-size: 14px;
 }
 
@@ -378,9 +378,9 @@ onMounted(() => {
   bottom: calc(58px + env(safe-area-inset-bottom));
   left: 0;
   right: 0;
-  background: #fff;
+  background: var(--color-card);
   padding: 8px 16px;
-  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 -2px 8px rgba(72, 52, 32, 0.08);
   max-width: 750px;
   margin: 0 auto;
   padding-bottom: 8px;
@@ -389,52 +389,15 @@ onMounted(() => {
 }
 
 .chat-input-area :deep(.van-field) {
-  background: #f7f8fa;
+  background: var(--color-canvas);
   border-radius: 20px;
   padding: 8px 16px;
 }
 
-:global([data-theme="dark"] .chat-page) {
-  background: #111a22;
-  color: #e9f1f3;
-}
-
-:global([data-theme="dark"] .prompt-export) {
-  border-color: #354550;
-  background: #1b2731;
-}
-
-:global([data-theme="dark"] .prompt-export-heading strong) {
-  color: #e9f1f3;
-}
-
-:global([data-theme="dark"] .prompt-view-toggle) {
-  border-color: #405660;
-  background: #263943;
-  color: #c2e8e2;
-}
-
-:global([data-theme="dark"] .prompt-text) {
-  background: #111a22;
-  color: #d4e0e3;
-}
-
-:global([data-theme="dark"] .quick-title),
-:global([data-theme="dark"] .streaming-indicator) {
-  color: #9aadb4;
-}
-
-:global([data-theme="dark"] .quick-tag) {
-  background: #263943;
-  color: #e0ecee;
-}
-
-:global([data-theme="dark"] .chat-input-area) {
-  border-top: 1px solid #354550;
-  background: rgba(22, 35, 44, 0.94);
-}
-
-:global([data-theme="dark"] .chat-input-area .van-field) {
-  background: #263943;
+@media (min-width: 960px) {
+  .chat-input-area {
+    bottom: 0;
+    max-width: 720px;
+  }
 }
 </style>
