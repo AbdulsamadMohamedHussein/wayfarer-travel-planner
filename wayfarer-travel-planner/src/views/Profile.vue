@@ -31,9 +31,9 @@ const handleSignOut = async () => {
 <template>
   <main class="settings-page">
     <header class="settings-header">
-      <div class="settings-mark"><van-icon name="setting-o" /></div>
+      <img class="settings-mark" src="../assets/logo.svg" alt="" width="43" height="43" />
       <div class="settings-copy">
-        <p class="settings-eyebrow">WAYFARER</p>
+        <p class="settings-eyebrow">NAIROBI BUDGET</p>
         <h1>{{ t('you') }}</h1>
         <p class="settings-intro">{{ t('profileIntro') }}</p>
       </div>
@@ -107,8 +107,7 @@ const handleSignOut = async () => {
 .settings-mark {
   width: 43px;
   height: 43px;
-  border-radius: 9px;
-  font-size: 19px;
+  border-radius: 10px;
 }
 
 .settings-copy {

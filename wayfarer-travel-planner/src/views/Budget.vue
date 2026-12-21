@@ -1,6 +1,13 @@
 <template>
   <div class="budget-page">
-    <van-nav-bar left-arrow title="Your Nairobi budget" @click-left="router.push('/')" />
+    <van-nav-bar left-arrow @click-left="router.push('/')">
+      <template #title>
+        <span class="nav-brand">
+          <img src="../assets/logo.svg" alt="" width="22" height="22" />
+          Your Nairobi budget
+        </span>
+      </template>
+    </van-nav-bar>
 
     <section class="summary-card">
       <div class="summary-head">
@@ -218,6 +225,17 @@ const askGuide = () => {
 </script>
 
 <style scoped>
+.nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.nav-brand img {
+  border-radius: 5px;
+}
+
 .budget-page {
   min-height: 100vh;
   padding: 0 20px 40px;

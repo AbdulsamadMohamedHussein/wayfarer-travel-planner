@@ -2,9 +2,7 @@
   <main class="planner-page">
     <header class="topbar">
       <a class="brand" href="/" aria-label="Nairobi Budget home" @click.prevent="router.push('/')">
-        <span class="brand-mark" aria-hidden="true">
-          <van-icon name="location-o" />
-        </span>
+        <img class="brand-mark" src="../assets/logo.svg" alt="" width="38" height="38" />
         <span class="brand-copy">
           <strong>Nairobi Budget</strong>
           <small>Kenya</small>
@@ -410,14 +408,9 @@ watch(plan, (value) => {
 }
 
 .brand-mark {
-  display: grid;
   width: 38px;
   height: 38px;
-  place-items: center;
-  border-radius: 12px;
-  background: var(--color-green);
-  color: #f6f8f5;
-  font-size: 19px;
+  border-radius: 9px;
 }
 
 .brand-copy {

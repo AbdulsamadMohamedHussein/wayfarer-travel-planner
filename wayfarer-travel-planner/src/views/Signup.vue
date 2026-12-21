@@ -115,8 +115,8 @@ const toggleMode = () => {
         <van-icon name="arrow-left" />
       </button>
       <a class="auth-brand" href="/" @click.prevent="router.push('/')">
-        <span class="auth-mark"><van-icon name="guide-o" /></span>
-        <span>wayfarer<span class="brand-period">.</span></span>
+        <img class="auth-mark" src="../assets/logo.svg" alt="" width="29" height="29" />
+        <span>Nairobi Budget</span>
       </a>
     </header>
 
@@ -241,13 +241,9 @@ const toggleMode = () => {
 }
 
 .auth-mark {
-  display: grid;
   width: 29px;
   height: 29px;
-  place-items: center;
-  border-radius: 10px 10px 10px 4px;
-  background: #28745a;
-  color: #fff;
+  border-radius: 7px;
 }
 
 .brand-period {

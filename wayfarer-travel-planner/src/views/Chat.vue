@@ -1,7 +1,14 @@
 <template>
   <div class="page-container chat-page">
     <div class="page-header">
-      <van-nav-bar :title="t('chatTitle')" left-arrow :left-text="t('back')" fixed @click-left="router.push('/')" />
+      <van-nav-bar left-arrow :left-text="t('back')" fixed @click-left="router.push('/')">
+        <template #title>
+          <span class="nav-brand">
+            <img src="../assets/logo.svg" alt="" width="22" height="22" />
+            {{ t('chatTitle') }}
+          </span>
+        </template>
+      </van-nav-bar>
     </div>
 
     <div class="chat-container" ref="chatContainer">
@@ -228,6 +235,17 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.nav-brand img {
+  border-radius: 5px;
+}
+
 .page-header {
   height: 46px;
 }
