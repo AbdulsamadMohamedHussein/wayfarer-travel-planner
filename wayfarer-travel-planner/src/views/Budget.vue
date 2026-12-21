@@ -605,4 +605,66 @@ const askGuide = () => {
     padding-inline: 32px;
   }
 }
+
+@media (min-width: 960px) {
+  .budget-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 40px 72px;
+  }
+
+  .summary-card {
+    margin-top: 26px;
+    padding: 28px;
+    border-radius: 26px;
+  }
+
+  .summary-kicker {
+    font-size: 12px;
+  }
+
+  .summary-usd {
+    font-size: 13.5px;
+  }
+
+  .summary-line {
+    font-size: 14px;
+  }
+
+  .summary-grid dt {
+    font-size: 11.5px;
+  }
+
+  .summary-grid dd {
+    font-size: 15px;
+  }
+
+  .panel {
+    margin-top: 20px;
+    padding: 24px;
+  }
+
+  .panel h2 {
+    font-size: 20px;
+  }
+
+  .category-label,
+  .category-amount {
+    font-size: 14.5px;
+  }
+
+  .category-detail,
+  .panel-note {
+    font-size: 13px;
+  }
+
+  .day-row header strong,
+  .day-row header b {
+    font-size: 14.5px;
+  }
+
+  .day-breakdown span {
+    font-size: 12.5px;
+  }
+}
 </style>

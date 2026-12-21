@@ -8,6 +8,12 @@
             {{ t('chatTitle') }}
           </span>
         </template>
+        <template #right>
+          <nav class="desk-nav" aria-label="Main">
+            <router-link to="/" class="desk-nav-link">Plan</router-link>
+            <router-link to="/profile" class="desk-nav-link">Account</router-link>
+          </nav>
+        </template>
       </van-nav-bar>
     </div>
 

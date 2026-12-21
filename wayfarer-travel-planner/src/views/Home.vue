@@ -9,6 +9,11 @@
         </span>
       </a>
       <div class="header-actions">
+        <nav class="desk-nav" aria-label="Main">
+          <router-link to="/" class="desk-nav-link">Plan</router-link>
+          <router-link v-if="authReady && !isGuest" to="/chat" class="desk-nav-link">Ask the guide</router-link>
+          <router-link to="/profile" class="desk-nav-link">Account</router-link>
+        </nav>
         <button v-if="authReady && !isGuest" class="guide-link" type="button" @click="router.push('/chat')">
           Ask our guide
           <van-icon name="arrow" />
@@ -50,6 +55,7 @@
       </div>
     </header>
 
+    <div class="intro-col">
     <section class="hero" aria-labelledby="hero-title">
       <div class="eyebrow"><span class="eyebrow-line"></span> Nairobi · Kenya</div>
       <h1 id="hero-title">Know what your<br /><span>Nairobi trip costs</span></h1>
@@ -89,6 +95,19 @@
       <button class="guest-banner-action" type="button" @click="router.push('/signup')">
         Create account
       </button>
+    </div>
+
+    <div class="sticky-cta">
+      <div class="cta-copy">
+        <small>{{ plan.days }} days · {{ plan.travellers }} {{ plan.travellers === 1 ? 'traveller' : 'travellers' }}</small>
+        <strong>{{ formatKes(result.total) }}</strong>
+      </div>
+      <button class="cta-button" type="button" @click="isGuest ? router.push('/signup') : goToBudget()">
+        {{ isGuest ? 'Create an account' : 'See the full budget' }}
+        <van-icon :name="isGuest ? 'user-o' : 'arrow'" />
+      </button>
+      <p class="cta-hint">Itemised breakdown, a day-by-day view and the buffer you actually need.</p>
+    </div>
     </div>
 
     <fieldset class="plan-lock" :disabled="!authReady || isGuest">
@@ -278,17 +297,6 @@
       </div>
     </section>
     </fieldset>
-
-    <div class="sticky-cta">
-      <div class="cta-copy">
-        <small>{{ plan.days }} days · {{ plan.travellers }} {{ plan.travellers === 1 ? 'traveller' : 'travellers' }}</small>
-        <strong>{{ formatKes(result.total) }}</strong>
-      </div>
-      <button class="cta-button" type="button" @click="isGuest ? router.push('/signup') : goToBudget()">
-        {{ isGuest ? 'Create an account' : 'See the full budget' }}
-        <van-icon :name="isGuest ? 'user-o' : 'arrow'" />
-      </button>
-    </div>
 
     <p class="price-note">{{ PRICE_NOTE }}</p>
   </main>
@@ -1021,6 +1029,11 @@ watch(plan, (value) => {
   cursor: pointer;
 }
 
+/* Only shown in the desktop summary card. */
+.cta-hint {
+  display: none;
+}
+
 .price-note {
   margin: 26px 0 0;
   color: var(--color-muted);
@@ -1057,6 +1070,259 @@ watch(plan, (value) => {
 
   .style-grid {
     grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Desktop: the estimate stays beside the form instead of being stacked behind it. */
+@media (min-width: 960px) {
+  .planner-page {
+    display: grid;
+    grid-template-columns: minmax(340px, 430px) minmax(0, 1fr);
+    grid-template-areas:
+      "topbar topbar"
+      "intro  plan"
+      "note   note";
+    column-gap: 48px;
+    align-items: start;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px 64px;
+  }
+
+  .topbar {
+    grid-area: topbar;
+    padding: 24px 0 4px;
+  }
+
+  .guide-link {
+    display: none;
+  }
+
+  .intro-col {
+    position: sticky;
+    top: 24px;
+    grid-area: intro;
+  }
+
+  .hero {
+    padding: 28px 0 0;
+  }
+
+  .hero h1 {
+    font-size: 46px;
+    line-height: 1.03;
+  }
+
+  .hero > p {
+    max-width: 40ch;
+    font-size: 15.5px;
+  }
+
+  .estimate-card {
+    margin-top: 24px;
+    padding: 24px;
+    border-radius: 24px;
+  }
+
+  .estimate-label {
+    font-size: 12px;
+  }
+
+  .estimate-main strong {
+    font-size: 40px;
+  }
+
+  .estimate-facts {
+    gap: 14px;
+    padding-top: 16px;
+  }
+
+  .estimate-facts dt {
+    font-size: 11.5px;
+  }
+
+  .estimate-facts dd {
+    font-size: 15px;
+  }
+
+  .guest-banner {
+    margin: 18px 0 0;
+    padding: 14px 16px;
+  }
+
+  .guest-banner-copy strong {
+    font-size: 13.5px;
+  }
+
+  .guest-banner-copy p {
+    font-size: 12px;
+  }
+
+  .guest-banner-action {
+    padding: 9px 14px;
+    font-size: 12.5px;
+  }
+
+  .plan-lock {
+    grid-area: plan;
+    margin-top: 28px;
+  }
+
+  .brief-card {
+    padding: 28px;
+    border-radius: 26px;
+  }
+
+  .templates {
+    margin-top: 32px;
+  }
+
+  .section-kicker {
+    font-size: 11px;
+  }
+
+  .section-heading h2 {
+    font-size: 21px;
+  }
+
+  .counter {
+    padding: 16px;
+  }
+
+  .counter-label {
+    font-size: 12px;
+  }
+
+  .counter-control output {
+    font-size: 22px;
+  }
+
+  .field-group {
+    margin-top: 26px;
+  }
+
+  .field-group legend {
+    font-size: 12.5px;
+  }
+
+  .style-option {
+    padding: 15px 18px;
+  }
+
+  .style-name {
+    font-size: 15.5px;
+  }
+
+  .style-tagline {
+    font-size: 13px;
+  }
+
+  .style-price {
+    font-size: 12.5px;
+  }
+
+  .area-grid {
+    grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  }
+
+  .area-name {
+    font-size: 13.5px;
+  }
+
+  .area-price {
+    font-size: 12px;
+  }
+
+  .area-blurb {
+    font-size: 13px;
+  }
+
+  .slider-head strong {
+    font-size: 15px;
+  }
+
+  .slider-head span {
+    font-size: 12.5px;
+  }
+
+  .range-scale {
+    font-size: 11.5px;
+  }
+
+  .chip {
+    font-size: 13.5px;
+  }
+
+  .field-hint {
+    font-size: 12.5px;
+  }
+
+  .toggle-row {
+    padding: 15px 0;
+  }
+
+  .toggle-copy strong {
+    font-size: 14.5px;
+  }
+
+  .toggle-copy small,
+  .toggle-price {
+    font-size: 12.5px;
+  }
+
+  .template-chip small {
+    font-size: 11.5px;
+  }
+
+  .sticky-cta {
+    position: static;
+    z-index: auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    max-width: none;
+    margin: 20px 0 0;
+    padding: 20px;
+    border: 1px solid rgba(37, 42, 38, 0.1);
+    border-radius: 20px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .cta-copy {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .cta-copy small {
+    font-size: 12.5px;
+  }
+
+  /* The running total already sits in the card above. */
+  .cta-copy strong {
+    display: none;
+  }
+
+  .cta-button {
+    justify-content: center;
+    padding: 15px 18px;
+    font-size: 15px;
+  }
+
+  .cta-hint {
+    display: block;
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .price-note {
+    grid-area: note;
+    margin-top: 44px;
+    font-size: 12px;
   }
 }
 </style>

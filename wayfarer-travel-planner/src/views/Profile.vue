@@ -53,6 +53,10 @@ const startAnotherAccount = async () => {
         <h1>{{ t('you') }}</h1>
         <p class="settings-intro">{{ t('profileIntro') }}</p>
       </div>
+      <nav class="desk-nav profile-nav" aria-label="Main">
+        <router-link to="/" class="desk-nav-link">Plan</router-link>
+        <router-link v-if="authUser" to="/chat" class="desk-nav-link">Ask the guide</router-link>
+      </nav>
     </header>
 
     <section class="account-card" aria-labelledby="account-title">
@@ -287,6 +291,85 @@ const startAnotherAccount = async () => {
   .settings-page {
     padding-right: 28px;
     padding-left: 28px;
+  }
+}
+
+@media (min-width: 960px) {
+  .settings-page {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 44px 32px 96px;
+    background: transparent;
+  }
+
+  .settings-header {
+    align-items: center;
+    margin-bottom: 28px;
+  }
+
+  .profile-nav {
+    margin-left: auto;
+  }
+
+  .settings-mark {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+  }
+
+  .settings-eyebrow {
+    font-size: 11px;
+    letter-spacing: 1.8px;
+  }
+
+  .settings-copy h1 {
+    font-size: 30px;
+  }
+
+  .settings-intro {
+    font-size: 14px;
+  }
+
+  .account-card,
+  .settings-card {
+    gap: 16px;
+    padding: 18px 20px;
+    border-radius: 14px;
+  }
+
+  .account-card {
+    margin-bottom: 14px;
+  }
+
+  .account-copy h2,
+  .settings-section-copy h2 {
+    font-size: 15.5px;
+  }
+
+  .account-copy p,
+  .settings-section-copy p {
+    font-size: 12.5px;
+  }
+
+  .account-action {
+    max-width: none;
+    padding: 10px 16px;
+    border-radius: 9px;
+    font-size: 12.5px;
+  }
+
+  .account-icon,
+  .settings-section-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    font-size: 19px;
+  }
+
+  .language-select {
+    max-width: 160px;
+    padding: 10px 30px 10px 12px;
+    font-size: 13px;
   }
 }
 
