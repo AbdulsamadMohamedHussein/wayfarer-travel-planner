@@ -1,0 +1,12 @@
+{
+  "name": "wayfarer-workspace",
+  "private": true,
+  "workspaces": [
+    "wayfarer-travel-planner"
+  ],
+  "scripts": {
+    "dev": "npm --prefix wayfarer-travel-planner run dev",
+    "build": "npm run build --workspace=wayfarer-travel-planner",
+    "preview": "npm run preview --workspace=wayfarer-travel-planner"
+  }
+}

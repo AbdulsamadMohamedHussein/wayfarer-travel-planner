@@ -1,0 +1,37 @@
+mutation SeedDatabase @transaction {
+  user_insertMany(data: [
+    { id: "10000000-0000-4000-a000-000000000001", displayName: "Alice Smith", email: "alice@example.com" },
+    { id: "10000000-0000-4000-a000-000000000002", displayName: "Bob Jones", email: "bob@example.com" },
+    { id: "10000000-0000-4000-a000-000000000003", displayName: "Charlie Brown", email: "charlie@example.com" }
+  ])
+  
+  trip_insertMany(data: [
+    { id: "20000000-0000-4000-a000-000000000001", title: "Summer Vacation", startDate: "2024-06-01", endDate: "2024-06-10", destination: "Hawaii" },
+    { id: "20000000-0000-4000-a000-000000000002", title: "Winter Ski Trip", startDate: "2024-12-15", endDate: "2024-12-22", destination: "Aspen" },
+    { id: "20000000-0000-4000-a000-000000000003", title: "Business Trip", startDate: "2025-01-10", endDate: "2025-01-15", destination: "New York" }
+  ])
+  
+  tripMember_insertMany(data: [
+    { tripId: "20000000-0000-4000-a000-000000000001", userId: "10000000-0000-4000-a000-000000000001", role: "Owner" },
+    { tripId: "20000000-0000-4000-a000-000000000001", userId: "10000000-0000-4000-a000-000000000002", role: "Member" },
+    { tripId: "20000000-0000-4000-a000-000000000002", userId: "10000000-0000-4000-a000-000000000003", role: "Owner" }
+  ])
+  
+  activity_insertMany(data: [
+    { tripId: "20000000-0000-4000-a000-000000000001", title: "Snorkeling", startTime: "2024-06-02T09:00:00Z" },
+    { tripId: "20000000-0000-4000-a000-000000000001", title: "Dinner", startTime: "2024-06-02T19:00:00Z" },
+    { tripId: "20000000-0000-4000-a000-000000000002", title: "Skiing", startTime: "2024-12-16T08:00:00Z" }
+  ])
+  
+  expense_insertMany(data: [
+    { tripId: "20000000-0000-4000-a000-000000000001", payerId: "10000000-0000-4000-a000-000000000001", amount: 150.50, description: "Snorkel Rental", category: "Activity" },
+    { tripId: "20000000-0000-4000-a000-000000000001", payerId: "10000000-0000-4000-a000-000000000002", amount: 80.00, description: "Dinner", category: "Food" },
+    { tripId: "20000000-0000-4000-a000-000000000002", payerId: "10000000-0000-4000-a000-000000000003", amount: 200.00, description: "Lift Ticket", category: "Activity" }
+  ])
+  
+  document_insertMany(data: [
+    { tripId: "20000000-0000-4000-a000-000000000001", title: "Flight Ticket", storageUrl: "gs://bucket/flight.pdf" },
+    { tripId: "20000000-0000-4000-a000-000000000001", title: "Hotel Booking", storageUrl: "gs://bucket/hotel.pdf" },
+    { tripId: "20000000-0000-4000-a000-000000000002", title: "Ski Permit", storageUrl: "gs://bucket/ski.pdf" }
+  ])
+}

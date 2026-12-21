@@ -1,0 +1,44 @@
+type User @table {
+  displayName: String!
+  email: String!
+  profileImageUrl: String
+}
+
+type Trip @table {
+  title: String!
+  startDate: Date!
+  endDate: Date!
+  destination: String
+  coverImageUrl: String
+}
+
+type TripMember @table(key: ["trip", "user"]) {
+  trip: Trip!
+  user: User!
+  role: String!
+}
+
+type Activity @table {
+  trip: Trip!
+  title: String!
+  startTime: Timestamp!
+  endTime: Timestamp
+  location: String
+  notes: String
+}
+
+type Expense @table {
+  trip: Trip!
+  payer: User!
+  amount: Float!
+  description: String!
+  category: String
+  date: Date
+}
+
+type Document @table {
+  trip: Trip!
+  title: String!
+  storageUrl: String!
+  expirationDate: Date
+}

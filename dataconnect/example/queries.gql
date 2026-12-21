@@ -1,0 +1,147 @@
+mutation CreateUserData @auth(level: USER) {
+  user_insert(data: {
+    id_expr: "auth.uid",
+    displayName: "New User",
+    email: "user@example.com"
+  })
+}
+
+mutation CreateTrip @auth(level: USER) {
+  trip_insert(data: {
+    title: "Summer Vacation",
+    startDate: "2025-06-01",
+    endDate: "2025-06-10"
+  })
+}
+
+mutation CreateActivity($tripId: UUID!, $title: String!, $startTime: Timestamp!) @auth(level: USER) {
+  activity_insert(data: {
+    tripId: $tripId,
+    title: $title,
+    startTime: $startTime
+  })
+}
+
+mutation CreateExpense($tripId: UUID!, $amount: Float!, $description: String!) @auth(level: USER) {
+  expense_insert(data: {
+    tripId: $tripId,
+    payerId_expr: "auth.uid",
+    amount: $amount,
+    description: $description
+  })
+}
+
+mutation CreateDocument($tripId: UUID!, $title: String!, $storageUrl: String!) @auth(level: USER) {
+  document_insert(data: {
+    tripId: $tripId,
+    title: $title,
+    storageUrl: $storageUrl
+  })
+}
+
+mutation CreateTripMember($tripId: UUID!, $role: String!) @auth(level: USER) {
+  tripMember_insert(data: {
+    tripId: $tripId,
+    userId_expr: "auth.uid",
+    role: $role
+  })
+}
+
+mutation UpdateUser($displayName: String!) @auth(level: USER) {
+  user_update(key: {id_expr: "auth.uid"}, data: {displayName: $displayName})
+}
+
+mutation UpdateTrip($id: UUID!, $title: String!) @auth(level: USER) {
+  trip_update(id: $id, data: {title: $title})
+}
+
+mutation UpdateActivity($id: UUID!, $title: String!) @auth(level: USER) {
+  activity_update(id: $id, data: {title: $title})
+}
+
+mutation UpdateExpense($id: UUID!, $amount: Float!) @auth(level: USER) {
+  expense_update(id: $id, data: {amount: $amount})
+}
+
+mutation UpdateDocument($id: UUID!, $title: String!) @auth(level: USER) {
+  document_update(id: $id, data: {title: $title})
+}
+
+mutation UpdateTripMember($tripId: UUID!, $role: String!) @auth(level: USER) {
+  tripMember_update(key: {tripId: $tripId, userId_expr: "auth.uid"}, data: {role: $role})
+}
+
+mutation DeleteUser @auth(level: USER) {
+  user_delete(key: {id_expr: "auth.uid"})
+}
+
+mutation DeleteTrip($id: UUID!) @auth(level: USER) {
+  trip_delete(id: $id)
+}
+
+mutation DeleteActivity($id: UUID!) @auth(level: USER) {
+  activity_delete(id: $id)
+}
+
+mutation DeleteExpense($id: UUID!) @auth(level: USER) {
+  expense_delete(id: $id)
+}
+
+mutation DeleteDocument($id: UUID!) @auth(level: USER) {
+  document_delete(id: $id)
+}
+
+mutation DeleteTripMember($tripId: UUID!) @auth(level: USER) {
+  tripMember_delete(key: {tripId: $tripId, userId_expr: "auth.uid"})
+}
+
+query GetMyUser @auth(level: USER) {
+  user(key: {id_expr: "auth.uid"}) {
+    displayName
+    email
+  }
+}
+
+query GetTrip($id: UUID!) @auth(level: USER) {
+  trip(id: $id) {
+    title
+    destination
+  }
+}
+
+query ListTrips @auth(level: USER) {
+  trips {
+    title
+    destination
+  }
+}
+
+query ListActivities($tripId: UUID!) @auth(level: USER) {
+  activities(where: {tripId: {eq: $tripId}}) {
+    title
+    startTime
+  }
+}
+
+query ListExpenses($tripId: UUID!) @auth(level: USER) {
+  expenses(where: {tripId: {eq: $tripId}}) {
+    amount
+    description
+  }
+}
+
+query ListDocuments($tripId: UUID!) @auth(level: USER) {
+  documents(where: {tripId: {eq: $tripId}}) {
+    title
+    storageUrl
+  }
+}
+
+query ListTripMembers($tripId: UUID!) @auth(level: USER) {
+  tripMembers(where: {tripId: {eq: $tripId}}) {
+    user {
+      displayName
+    }
+    role
+  }
+}
