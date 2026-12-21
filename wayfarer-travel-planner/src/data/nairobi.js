@@ -5,7 +5,7 @@
 export const USD_RATE = 129 // fixed reference rate, not live FX
 
 export const PRICE_NOTE =
-  'Indicative 2025 estimates for budgeting only. Park fees, hotel rates and fares change — confirm before you book.'
+  'Indicative 2026 estimates for budgeting only. Park fees, hotel rates and fares change — confirm before you book.'
 
 export const STYLES = [
   {
@@ -121,10 +121,11 @@ export const DAILY_ALLOWANCE = {
   comfort: { food: 6200, transport: 1900, activities: 5200 },
 }
 
-// One-way airport transfer for the whole party.
+// One-way airport transfer for the whole party. Mid-range assumes a ride-hail
+// (Bolt/Uber), which lands under the private-transfer rates.
 export const AIRPORT_TRANSFER = {
   budget: { basis: 'person', amount: 350 },
-  mid: { basis: 'vehicle', amount: 2600 },
+  mid: { basis: 'vehicle', amount: 2400 },
   comfort: { basis: 'vehicle', amount: 4800 },
 }
 
@@ -169,10 +170,10 @@ export const DISH_PRICES = [
 ]
 
 export const TRANSPORT_FARES = [
-  { name: 'Matatu ride, city route', amount: 60, where: 'Pay the conductor' },
+  { name: 'Matatu ride, city route', amount: 100, where: 'KES 80–150 by distance' },
   { name: 'Boda boda, short hop', amount: 150, where: 'Agree the fare first' },
-  { name: 'Bolt or Uber across town', amount: 450, where: 'Off-peak' },
-  { name: 'Bolt from JKIA to Westlands', amount: 2600, where: 'Roughly 45–70 min' },
+  { name: 'Bolt across town', amount: 550, where: 'KES 350–900, more at peak' },
+  { name: 'Bolt from JKIA to Westlands', amount: 2200, where: 'KES 1,200–3,000 incl. Expressway toll' },
   { name: 'Car with driver, full day', amount: 9000, where: 'Split between four' },
 ]
 
