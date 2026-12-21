@@ -1,8 +1,10 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { showToast } from 'vant'
 import {
   createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   updateProfile
 } from 'firebase/auth'
@@ -13,15 +15,22 @@ const router = useRouter()
 const route = useRoute()
 const mode = ref(route.query.mode === 'signin' ? 'signin' : 'signup')
 const username = ref('')
+const recoveryEmail = ref('')
 const password = ref('')
 const confirmPassword = ref('')
+const resetMode = ref(false)
+const resetEmail = ref('')
 const submitting = ref(false)
 const errorMessage = ref('')
 
-// Firebase Auth signs in with an email, so each username is mapped onto a
-// private address. It is never shown or mailed; it only keeps names unique.
+// Accounts without a recovery email are signed in through a private address
+// derived from the username. It is never shown or mailed; it keeps names unique.
 const ACCOUNT_DOMAIN = 'users.nairobi-budget.app'
 const usernamePattern = /^[A-Za-z][A-Za-z0-9_]{2,19}$/
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+const isEmailAddress = (value) => value.includes('@')
+const syntheticEmail = (name) => `${name.toLowerCase()}@${ACCOUNT_DOMAIN}`
 
 const firebaseErrorKeys = {
   'auth/email-already-in-use': 'authUsernameTaken',
@@ -49,14 +58,14 @@ const passwordIsStrong = computed(() => passwordRules.value.every((rule) => rule
 
 const submit = async () => {
   errorMessage.value = ''
-  const name = username.value.trim()
-
-  if (!usernamePattern.test(name)) {
-    errorMessage.value = t('authUsernameInvalid')
-    return
-  }
+  const identifier = username.value.trim()
+  const addedEmail = recoveryEmail.value.trim()
 
   if (mode.value === 'signup') {
+    if (!usernamePattern.test(identifier)) {
+      errorMessage.value = t('authUsernameInvalid')
+      return
+    }
     if (!passwordIsStrong.value) {
       errorMessage.value = t('authPasswordTooWeak')
       return
@@ -65,15 +74,23 @@ const submit = async () => {
       errorMessage.value = t('authPasswordMismatch')
       return
     }
+    if (addedEmail && !emailPattern.test(addedEmail)) {
+      errorMessage.value = t('authInvalidEmail')
+      return
+    }
+  } else if (!isEmailAddress(identifier) && !usernamePattern.test(identifier)) {
+    errorMessage.value = t('authUsernameInvalid')
+    return
   }
 
   submitting.value = true
   try {
-    const accountEmail = `${name.toLowerCase()}@${ACCOUNT_DOMAIN}`
     if (mode.value === 'signup') {
+      const accountEmail = addedEmail || syntheticEmail(identifier)
       const credential = await createUserWithEmailAndPassword(auth, accountEmail, password.value)
-      await updateProfile(credential.user, { displayName: name })
+      await updateProfile(credential.user, { displayName: identifier })
     } else {
+      const accountEmail = isEmailAddress(identifier) ? identifier : syntheticEmail(identifier)
       await signInWithEmailAndPassword(auth, accountEmail, password.value)
     }
     await router.replace('/profile')
@@ -85,8 +102,49 @@ const submit = async () => {
   }
 }
 
+const openReset = () => {
+  resetMode.value = true
+  errorMessage.value = ''
+  resetEmail.value = isEmailAddress(username.value) ? username.value.trim() : ''
+}
+
+const closeReset = () => {
+  resetMode.value = false
+  errorMessage.value = ''
+}
+
+const sendReset = async () => {
+  errorMessage.value = ''
+  const address = resetEmail.value.trim()
+  if (!emailPattern.test(address)) {
+    errorMessage.value = t('authInvalidEmail')
+    return
+  }
+
+  submitting.value = true
+  try {
+    await sendPasswordResetEmail(auth, address)
+    showToast(t('authResetSent'))
+    resetMode.value = false
+    username.value = address
+    password.value = ''
+  } catch (error) {
+    // Unknown addresses are reported as sent so the form cannot reveal accounts.
+    if (error.code === 'auth/user-not-found') {
+      showToast(t('authResetSent'))
+      resetMode.value = false
+      return
+    }
+    if (!firebaseErrorKeys[error.code]) console.error('Firebase password reset failed:', error)
+    errorMessage.value = t(firebaseErrorKeys[error.code] || 'authUnexpectedError')
+  } finally {
+    submitting.value = false
+  }
+}
+
 const toggleMode = () => {
   mode.value = mode.value === 'signup' ? 'signin' : 'signup'
+  resetMode.value = false
   errorMessage.value = ''
   password.value = ''
   confirmPassword.value = ''
@@ -108,23 +166,55 @@ const toggleMode = () => {
     <section class="auth-card">
       <div class="auth-icon"><van-icon name="user-o" /></div>
       <p class="auth-eyebrow">{{ t('authEyebrow') }}</p>
-      <h1>{{ mode === 'signup' ? t('authCreateTitle') : t('authSignInTitle') }}</h1>
-      <p class="auth-description">{{ t('authDescription') }}</p>
+      <h1>{{ resetMode ? t('authResetTitle') : mode === 'signup' ? t('authCreateTitle') : t('authSignInTitle') }}</h1>
+      <p class="auth-description">{{ resetMode ? t('authResetDescription') : t('authDescription') }}</p>
 
-      <form class="auth-form" @submit.prevent="submit">
+      <form v-if="resetMode" class="auth-form" @submit.prevent="sendReset">
         <label>
-          <span>{{ t('authUsername') }}</span>
+          <span>{{ t('authEmail') }}</span>
+          <input
+            v-model="resetEmail"
+            type="email"
+            autocomplete="email"
+            :placeholder="t('authEmailPlaceholder')"
+            required
+          />
+        </label>
+
+        <p v-if="errorMessage" class="auth-error" role="alert">{{ errorMessage }}</p>
+        <button class="auth-submit" type="submit" :disabled="submitting">
+          {{ submitting ? t('authWorking') : t('authResetSend') }}
+          <van-icon v-if="!submitting" name="envelop-o" />
+        </button>
+        <button class="auth-link" type="button" @click="closeReset">{{ t('authResetBack') }}</button>
+      </form>
+
+      <form v-else class="auth-form" @submit.prevent="submit">
+        <label>
+          <span>{{ mode === 'signup' ? t('authUsername') : t('authUsernameOrEmail') }}</span>
           <input
             v-model="username"
             type="text"
             autocomplete="username"
             autocapitalize="none"
             spellcheck="false"
-            :placeholder="t('authUsernamePlaceholder')"
+            :placeholder="mode === 'signup' ? t('authUsernamePlaceholder') : t('authUsernameOrEmail')"
             required
           />
         </label>
-        <p class="auth-hint">{{ t('authUsernameHint') }}</p>
+        <p class="auth-hint">{{ mode === 'signup' ? t('authUsernameHint') : t('authSignInHint') }}</p>
+        <template v-if="mode === 'signup'">
+          <label>
+            <span>{{ t('authEmailOptional') }}</span>
+            <input
+              v-model="recoveryEmail"
+              type="email"
+              autocomplete="email"
+              :placeholder="t('authEmailPlaceholder')"
+            />
+          </label>
+          <p class="auth-hint">{{ t('authEmailHint') }}</p>
+        </template>
         <label>
           <span>{{ t('authPassword') }}</span>
           <input
@@ -159,9 +249,12 @@ const toggleMode = () => {
           {{ submitting ? t('authWorking') : mode === 'signup' ? t('authCreateButton') : t('authSignInButton') }}
           <van-icon v-if="!submitting" name="arrow" />
         </button>
+        <button v-if="mode === 'signin'" class="auth-link" type="button" @click="openReset">
+          {{ t('authForgotPassword') }}
+        </button>
       </form>
 
-      <p class="auth-switch">
+      <p v-if="!resetMode" class="auth-switch">
         {{ mode === 'signup' ? t('authHaveAccount') : t('authNeedAccount') }}
         <button type="button" @click="toggleMode">
           {{ mode === 'signup' ? t('authSignInButton') : t('authCreateButton') }}
@@ -456,6 +549,18 @@ const toggleMode = () => {
   color: #718077;
   text-align: center;
   font-size: 11px;
+}
+
+.auth-link {
+  justify-self: center;
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  color: #28745a;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
 }
 
 .auth-switch button {

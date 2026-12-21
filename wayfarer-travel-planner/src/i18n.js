@@ -89,7 +89,21 @@ const translations = {
     passwordRuleNumber: 'One number',
     passwordRuleSpecial: 'One special character (such as ! ? # $ %)',
     authTooManyRequests: 'Too many attempts. Wait a minute and try again.',
-    accountCreateAnother: 'Create another account'
+    accountCreateAnother: 'Create another account',
+    authInvalidCredentials: 'The username or password is incorrect.',
+    authInvalidEmail: 'Enter a valid email address.',
+    authProviderDisabled: 'Email sign-in is switched off for this app. Enable Email/Password in Firebase Authentication.',
+    authUnauthorizedDomain: 'This domain is not authorised for sign-in. Add it under Authentication → Settings → Authorized domains.',
+    authUsernameOrEmail: 'Username or email',
+    authSignInHint: 'Accounts that added a recovery email sign in with that email.',
+    authEmailOptional: 'Email (optional)',
+    authEmailHint: 'Add an email to reset a forgotten password. If you do, you will sign in with this email instead of your username.',
+    authForgotPassword: 'Forgot your password?',
+    authResetTitle: 'Reset your password',
+    authResetDescription: 'Enter the email you added to your account and we will send a reset link.',
+    authResetSend: 'Send reset link',
+    authResetSent: 'If that email belongs to an account, a reset link is on its way.',
+    authResetBack: 'Back to sign in'
   },
   es: {
     explore: 'Explorar', ask: 'Preguntar', you: 'Tú', settings: 'Tus ajustes',

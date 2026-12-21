@@ -1,5 +1,5 @@
 <script setup>
-import { onUnmounted, ref } from 'vue'
+import { computed, onUnmounted, ref } from 'vue'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
 import { showToast } from 'vant'
 import { useRouter } from 'vue-router'
@@ -16,6 +16,12 @@ const unsubscribe = onAuthStateChanged(auth, (user) => {
 })
 
 onUnmounted(unsubscribe)
+
+// Username-only accounts carry a private placeholder address that must stay hidden.
+const recoveryEmail = computed(() => {
+  const address = authUser.value?.email || ''
+  return address.endsWith('@users.nairobi-budget.app') ? '' : address
+})
 
 const handleSignOut = async () => {
   try {
@@ -53,7 +59,8 @@ const startAnotherAccount = async () => {
       <div class="account-copy">
         <h2 id="account-title">{{ t('accountTitle') }}</h2>
         <p v-if="authUser">{{ t('accountSignedIn') }} {{ authUser.displayName || authUser.email }}</p>
-        <p v-else>{{ t('accountDescription') }}</p>
+        <p v-if="recoveryEmail" class="account-mail">{{ recoveryEmail }}</p>
+        <p v-if="!authUser">{{ t('accountDescription') }}</p>
       </div>
       <div v-if="authUser" class="account-actions">
         <button class="account-action" type="button" @click="handleSignOut">
@@ -196,6 +203,10 @@ const startAnotherAccount = async () => {
   color: #929e95;
   font-size: 9px;
   line-height: 1.45;
+}
+
+.account-copy .account-mail {
+  color: #7d8b80;
 }
 
 .account-action {
