@@ -9,6 +9,7 @@
   -moz-osx-font-smoothing: grayscale;
 
   /* Savanna palette: forest green for action, clay and amber for warmth. */
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
   --color-ink: #2b2118;
   --color-muted: #7d6a57;
   --color-green: #23563d;

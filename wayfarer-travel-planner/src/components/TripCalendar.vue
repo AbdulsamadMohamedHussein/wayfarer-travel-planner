@@ -31,7 +31,7 @@
           @click="selectedDay = cell.tripDay.day"
         >
           <span class="day-number">{{ cell.date.getDate() }}</span>
-          <span class="day-dot" aria-hidden="true"></span>
+          <span class="day-tag" aria-hidden="true">Day {{ cell.tripDay.day }}</span>
         </button>
         <span v-else-if="cell" class="day-cell" :class="{ today: cell.isToday }">
           <span class="day-number">{{ cell.date.getDate() }}</span>
@@ -196,11 +196,11 @@ const shiftMonth = (delta) => {
 
 <style scoped>
 .calendar-card {
-  margin-top: 20px;
-  padding: 20px;
-  border-radius: 22px;
+  margin-top: 24px;
+  padding: 22px 20px;
+  border: 1px solid var(--color-line);
+  border-radius: 3px;
   background: var(--color-card);
-  box-shadow: var(--shadow-card);
 }
 
 .calendar-head {
@@ -212,23 +212,25 @@ const shiftMonth = (delta) => {
 
 .section-kicker {
   color: var(--color-clay);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 
 .calendar-head h2 {
-  margin: 4px 0 0;
-  font-size: 20px;
-  font-weight: 650;
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
   letter-spacing: -0.02em;
+  line-height: 1.1;
 }
 
 .calendar-range {
-  margin: 3px 0 0;
+  margin: 4px 0 0;
   color: var(--color-muted);
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 .calendar-nav {
@@ -238,8 +240,8 @@ const shiftMonth = (delta) => {
 
 .calendar-nav button {
   display: grid;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   place-items: center;
   border: 1px solid var(--color-line);
   border-radius: 50%;
@@ -252,15 +254,17 @@ const shiftMonth = (delta) => {
 .month-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
+  gap: 2px;
 }
 
 .weekday-row {
-  margin-top: 16px;
+  margin-top: 18px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--color-line);
   color: var(--color-muted);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-align: center;
 }
 
@@ -270,31 +274,33 @@ const shiftMonth = (delta) => {
 
 .day-cell {
   display: flex;
-  min-height: 42px;
+  min-height: 46px;
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: 2px;
   background: transparent;
   color: var(--color-ink);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 .day-cell.empty {
   visibility: hidden;
 }
 
-.day-cell.today {
-  border-color: var(--color-clay);
+.day-cell.today .day-number {
+  color: var(--color-clay);
+  font-weight: 700;
 }
 
 .day-cell.in-trip {
   background: var(--color-green-soft);
   color: var(--color-green);
-  font-weight: 700;
+  font-weight: 650;
   cursor: pointer;
 }
 
@@ -303,18 +309,18 @@ const shiftMonth = (delta) => {
   color: var(--color-on-green);
 }
 
-.day-dot {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: currentColor;
+.day-tag {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
 }
 
 .day-detail {
   margin-top: 16px;
-  padding: 14px 16px;
-  border: 1px solid var(--color-line);
-  border-radius: 16px;
+  padding-left: 14px;
+  border-left: 2px solid var(--color-green);
 }
 
 .detail-head {
@@ -322,17 +328,18 @@ const shiftMonth = (delta) => {
   align-items: baseline;
   justify-content: space-between;
   gap: 10px;
-  color: var(--color-muted);
-  font-size: 11px;
+  color: var(--color-clay);
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 .day-detail h3 {
   margin: 6px 0 0;
-  font-size: 16px;
-  font-weight: 650;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 
@@ -340,7 +347,7 @@ const shiftMonth = (delta) => {
   margin: 4px 0 0;
   color: var(--color-muted);
   font-size: 12.5px;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .detail-foot {
@@ -348,14 +355,13 @@ const shiftMonth = (delta) => {
   align-items: baseline;
   gap: 8px;
   margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--color-line);
 }
 
 .detail-cost {
-  color: var(--color-green);
-  font-size: 15px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .detail-note {
@@ -365,25 +371,19 @@ const shiftMonth = (delta) => {
 
 @media (min-width: 960px) {
   .calendar-card {
-    margin-top: 24px;
     padding: 26px;
   }
 
   .calendar-head h2 {
-    font-size: 22px;
+    font-size: 27px;
   }
 
   .day-cell {
-    min-height: 46px;
-    font-size: 13px;
+    min-height: 54px;
   }
 
-  .day-detail {
-    padding: 16px 18px;
-  }
-
-  .day-detail h3 {
-    font-size: 17px;
+  .day-tag {
+    font-size: 9px;
   }
 }
 </style>

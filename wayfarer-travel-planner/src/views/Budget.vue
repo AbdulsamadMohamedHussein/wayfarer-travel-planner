@@ -245,7 +245,7 @@ const askGuide = () => {
 .summary-card {
   margin-top: 16px;
   padding: 22px;
-  border-radius: 22px;
+  border-radius: 3px;
   background: var(--gradient-deep);
   box-shadow: var(--shadow-card);
   color: var(--on-deep);
@@ -265,8 +265,9 @@ const askGuide = () => {
 }
 
 .summary-total {
+  font-family: var(--font-display);
   font-size: clamp(30px, 10vw, 40px);
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.035em;
 }
 
@@ -326,17 +327,18 @@ const askGuide = () => {
 
 .panel {
   margin-top: 14px;
-  padding: 20px;
-  border-radius: 20px;
+  padding: 22px 20px;
+  border: 1px solid var(--color-line);
+  border-radius: 3px;
   background: var(--color-card);
-  box-shadow: var(--shadow-card);
 }
 
 .panel h2 {
   margin: 0 0 14px;
-  font-size: 16px;
-  font-weight: 650;
-  letter-spacing: -0.015em;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .panel-note {
@@ -555,7 +557,7 @@ const askGuide = () => {
 .primary-button {
   padding: 15px;
   border: 0;
-  border-radius: 16px;
+  border-radius: 3px;
   background: var(--color-green);
   color: var(--color-on-green);
   font: inherit;
@@ -571,7 +573,7 @@ const askGuide = () => {
   gap: 6px;
   padding: 14px;
   border: 1px solid var(--color-line);
-  border-radius: 16px;
+  border-radius: 3px;
   background: transparent;
   color: var(--color-ink);
   font: inherit;
@@ -596,7 +598,7 @@ const askGuide = () => {
   .summary-card {
     margin-top: 26px;
     padding: 28px;
-    border-radius: 26px;
+    border-radius: 3px;
   }
 
   .summary-kicker {

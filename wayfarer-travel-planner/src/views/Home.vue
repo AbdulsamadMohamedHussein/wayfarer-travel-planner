@@ -2,10 +2,10 @@
   <main class="planner-page">
     <header class="topbar">
       <a class="brand" href="/" aria-label="Nairobi Budget home" @click.prevent="router.push('/')">
-        <img class="brand-mark" src="../assets/logo.svg" alt="" width="38" height="38" />
+        <img class="brand-mark" src="../assets/logo.svg" alt="" width="34" height="34" />
         <span class="brand-copy">
           <strong>Nairobi Budget</strong>
-          <small>Kenya</small>
+          <small>Kenya · 2026 prices</small>
         </span>
       </a>
       <div class="header-actions">
@@ -30,9 +30,8 @@
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            stroke-width="1.8"
+            stroke-width="1.6"
             stroke-linecap="round"
-            stroke-linejoin="round"
             aria-hidden="true"
           >
             <circle cx="12" cy="12" r="4" />
@@ -44,9 +43,8 @@
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            stroke-width="1.8"
+            stroke-width="1.6"
             stroke-linecap="round"
-            stroke-linejoin="round"
             aria-hidden="true"
           >
             <path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.6 8.5 8.5 0 1 0 20.2 15.2Z" />
@@ -56,48 +54,293 @@
     </header>
 
     <div class="intro-col">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="eyebrow"><span class="eyebrow-line"></span> Nairobi · Kenya</div>
-      <h1 id="hero-title">Know what your<br /><span>Nairobi trip costs</span></h1>
-      <p>
-        Set your nights, your travel style and where you sleep. Wayfarer prices the whole trip in
-        Kenyan shillings — beds, meals, matatus, park fees and the buffer you will need.
-      </p>
+      <section class="hero">
+        <p class="eyebrow"><span></span>Nairobi, Kenya</p>
+        <h1>What a Nairobi trip <em>actually</em> costs</h1>
+        <p class="lede">
+          Real 2026 prices in shillings — the bed, the matatu, the park fee and the buffer
+          you will need. Answer five short questions and we price every day.
+        </p>
 
-      <div class="estimate-card" aria-live="polite">
-        <div class="estimate-main">
-          <span class="estimate-label">Running total</span>
-          <strong>{{ formatKes(result.total) }}</strong>
-          <span class="estimate-usd">{{ formatUsd(result.total) }} at a reference rate</span>
+        <div class="receipt">
+          <div class="receipt-head">
+            <span>Running total</span>
+            <span>{{ dateRange }}</span>
+          </div>
+          <strong class="receipt-total">{{ formatKes(result.total) }}</strong>
+          <span class="receipt-usd">{{ formatUsd(result.total) }} at a reference rate</span>
+          <dl class="receipt-facts">
+            <div>
+              <dt>Per person</dt>
+              <dd>{{ formatKes(result.perPerson) }}</dd>
+            </div>
+            <div>
+              <dt>Per day</dt>
+              <dd>{{ formatKes(result.perDay) }}</dd>
+            </div>
+            <div>
+              <dt>Nights</dt>
+              <dd>{{ result.nights }}</dd>
+            </div>
+          </dl>
         </div>
-        <dl class="estimate-facts">
-          <div>
-            <dt>Per person</dt>
-            <dd>{{ formatKes(result.perPerson) }}</dd>
-          </div>
-          <div>
-            <dt>Per day</dt>
-            <dd>{{ formatKes(result.perDay) }}</dd>
-          </div>
-          <div>
-            <dt>Nights</dt>
-            <dd>{{ result.nights }}</dd>
-          </div>
-        </dl>
-      </div>
-    </section>
 
-    <div v-if="authReady && isGuest" class="guest-banner">
-      <div class="guest-banner-copy">
-        <strong>Preview only</strong>
-        <p>A sample plan — create an account to change it and open the full budget breakdown.</p>
-      </div>
-      <button class="guest-banner-action" type="button" @click="router.push('/signup')">
-        Create account
-      </button>
+        <div v-if="authReady && isGuest" class="guest-note">
+          <p><strong>Preview only.</strong> A sample plan — create an account to change the answers and open the full budget.</p>
+          <button type="button" @click="router.push('/signup')">Create account</button>
+        </div>
+      </section>
     </div>
 
-    <div class="sticky-cta">
+    <fieldset class="plan-lock" :disabled="!authReady || isGuest">
+      <section class="ask-card" aria-labelledby="ask-title">
+        <template v-if="!finished">
+          <div class="ask-progress" aria-hidden="true">
+            <span
+              v-for="(title, index) in STEP_TITLES"
+              :key="title"
+              :class="{ done: index < stepIndex, current: index === stepIndex }"
+            ></span>
+          </div>
+          <p class="ask-count">Question {{ stepIndex + 1 }} of {{ TOTAL_STEPS }}</p>
+          <h2 id="ask-title">{{ STEP_TITLES[stepIndex] }}</h2>
+          <p class="ask-hint">{{ STEP_HINTS[stepIndex] }}</p>
+
+          <div v-if="stepIndex === 0" class="ask-body">
+            <label class="date-field">
+              <span>Arrival date</span>
+              <input v-model="plan.startDate" type="date" :min="todayIso" />
+            </label>
+            <div class="counter-row">
+              <div class="counter">
+                <span class="counter-label">Days in Nairobi</span>
+                <div class="counter-control">
+                  <button type="button" aria-label="One day fewer" @click="bump('days', -1)">−</button>
+                  <output>{{ plan.days }}</output>
+                  <button type="button" aria-label="One day more" @click="bump('days', 1)">+</button>
+                </div>
+              </div>
+              <div class="counter">
+                <span class="counter-label">Travellers</span>
+                <div class="counter-control">
+                  <button type="button" aria-label="One traveller fewer" @click="bump('travellers', -1)">−</button>
+                  <output>{{ plan.travellers }}</output>
+                  <button type="button" aria-label="One traveller more" @click="bump('travellers', 1)">+</button>
+                </div>
+              </div>
+            </div>
+            <p class="ask-foot">{{ dateRange }} · {{ result.nights }} nights</p>
+          </div>
+
+          <div v-else-if="stepIndex === 1" class="ask-body">
+            <button
+              v-for="style in STYLES"
+              :key="style.id"
+              type="button"
+              class="choice-row"
+              :class="{ selected: plan.style === style.id }"
+              :aria-pressed="plan.style === style.id"
+              @click="plan.style = style.id"
+            >
+              <span class="choice-dot" aria-hidden="true"></span>
+              <span class="choice-main">
+                <strong>{{ style.name }}</strong>
+                <small>{{ style.tagline }}</small>
+              </span>
+              <span class="choice-price">
+                {{ formatKes(nightlyRate(style.id)) }}
+                <i>{{ style.id === 'budget' ? 'per bed' : 'per room' }}</i>
+              </span>
+            </button>
+          </div>
+
+          <div v-else-if="stepIndex === 2" class="ask-body">
+            <div class="area-grid">
+              <button
+                v-for="area in NEIGHBOURHOODS"
+                :key="area.id"
+                type="button"
+                class="area-tile"
+                :class="{ selected: plan.area === area.id }"
+                :aria-pressed="plan.area === area.id"
+                @click="plan.area = area.id"
+              >
+                <span class="area-name">{{ area.name }}</span>
+                <span class="area-price">{{ formatKes(area.nightly[plan.style]) }}</span>
+              </button>
+            </div>
+            <p class="area-blurb">{{ selectedArea.blurb }}</p>
+          </div>
+
+          <div v-else-if="stepIndex === 3" class="ask-body">
+            <div class="slider-block">
+              <div class="slider-head">
+                <strong>{{ FOOD_STEPS[plan.food].label }}</strong>
+                <span>{{ FOOD_STEPS[plan.food].detail }}</span>
+              </div>
+              <input
+                v-model.number="plan.food"
+                class="range"
+                type="range"
+                min="0"
+                :max="FOOD_STEPS.length - 1"
+                step="1"
+                aria-label="Food style"
+              />
+              <div class="range-scale" aria-hidden="true">
+                <span>{{ FOOD_STEPS[0].label }}</span>
+                <span>{{ FOOD_STEPS[FOOD_STEPS.length - 1].label }}</span>
+              </div>
+            </div>
+
+            <div class="slider-block">
+              <div class="slider-head">
+                <strong>{{ INTENSITY_STEPS[plan.intensity].label }}</strong>
+                <span>{{ INTENSITY_STEPS[plan.intensity].detail }}</span>
+              </div>
+              <input
+                v-model.number="plan.intensity"
+                class="range"
+                type="range"
+                min="0"
+                :max="INTENSITY_STEPS.length - 1"
+                step="1"
+                aria-label="Activity pace"
+              />
+              <div class="range-scale" aria-hidden="true">
+                <span>{{ INTENSITY_STEPS[0].label }}</span>
+                <span>{{ INTENSITY_STEPS[INTENSITY_STEPS.length - 1].label }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div v-else class="ask-body">
+            <div class="chip-block">
+              <span class="chip-label">Shopping and gifts, per person</span>
+              <div class="chip-row">
+                <button
+                  v-for="option in SHOPPING_OPTIONS"
+                  :key="option"
+                  type="button"
+                  class="chip"
+                  :class="{ selected: plan.shopping === option }"
+                  :aria-pressed="plan.shopping === option"
+                  @click="plan.shopping = option"
+                >
+                  {{ option ? formatKes(option) : 'None' }}
+                </button>
+              </div>
+            </div>
+
+            <div class="chip-block">
+              <span class="chip-label">Safety buffer</span>
+              <div class="chip-row">
+                <button
+                  v-for="option in BUFFER_OPTIONS"
+                  :key="option"
+                  type="button"
+                  class="chip"
+                  :class="{ selected: plan.buffer === option }"
+                  :aria-pressed="plan.buffer === option"
+                  @click="plan.buffer = option"
+                >
+                  {{ option }}%
+                </button>
+              </div>
+            </div>
+
+            <div class="toggle-block">
+              <button
+                v-for="extra in EXTRAS"
+                :key="extra.id"
+                type="button"
+                class="toggle-row"
+                role="switch"
+                :aria-checked="Boolean(plan[extra.id])"
+                @click="plan[extra.id] = plan[extra.id] ? 0 : 1"
+              >
+                <span class="toggle-copy">
+                  <strong>{{ extra.label }}</strong>
+                  <small>{{ extra.detail }}</small>
+                </span>
+                <span class="toggle-price">{{ extra.price }}</span>
+                <span class="toggle-switch" :class="{ on: plan[extra.id] }" aria-hidden="true">
+                  <span></span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="ask-nav">
+            <button class="link-back" type="button" :disabled="stepIndex === 0" @click="stepIndex -= 1">
+              Back
+            </button>
+            <button class="ask-next" type="button" @click="nextStep">
+              {{ stepIndex === TOTAL_STEPS - 1 ? 'See my plan' : 'Continue' }}
+              <van-icon name="arrow" />
+            </button>
+          </div>
+        </template>
+
+        <template v-else>
+          <p class="ask-count">Your brief</p>
+          <h2 id="ask-title">Ready when you are</h2>
+          <p class="ask-hint">Everything below can be changed — the total follows instantly.</p>
+          <dl class="brief-rows">
+            <div v-for="row in briefRows" :key="row.label">
+              <dt>{{ row.label }}</dt>
+              <dd>{{ row.value }}</dd>
+            </div>
+          </dl>
+          <div class="ask-nav">
+            <button class="link-back" type="button" @click="startOver">Change answers</button>
+            <button class="ask-next" type="button" @click="isGuest ? router.push('/signup') : goToBudget()">
+              {{ isGuest ? 'Create an account' : 'Full budget' }}
+              <van-icon name="arrow" />
+            </button>
+          </div>
+        </template>
+      </section>
+
+      <section class="templates" aria-labelledby="templates-title">
+        <div class="slim-heading">
+          <h2 id="templates-title">Or start from a familiar trip</h2>
+        </div>
+        <div class="chip-row">
+          <button
+            v-for="template in TRIP_TEMPLATES"
+            :key="template.id"
+            type="button"
+            class="chip template-chip"
+            @click="applyTemplate(template)"
+          >
+            {{ template.label }}
+            <small>{{ template.days }} days · {{ styleName(template.style) }}</small>
+          </button>
+        </div>
+      </section>
+    </fieldset>
+
+    <TripCalendar v-if="showCalendar" class="calendar-slot" :plan="plan" :result="result" />
+
+    <section v-if="showCalendar" class="money-card" aria-labelledby="money-title">
+      <div class="slim-heading">
+        <h2 id="money-title">Where the money goes</h2>
+        <span>{{ formatKes(result.total) }}</span>
+      </div>
+      <div class="money-bar" aria-hidden="true">
+        <span v-for="segment in segments" :key="segment.id" :style="{ width: `${segment.pct}%`, background: segment.color }"></span>
+      </div>
+      <ul class="money-rows">
+        <li v-for="segment in segments" :key="segment.id">
+          <i :style="{ background: segment.color }" aria-hidden="true"></i>
+          <span>{{ segment.label }}</span>
+          <b>{{ formatKes(segment.amount) }}</b>
+        </li>
+      </ul>
+    </section>
+
+    <div class="cta-bar">
       <div class="cta-copy">
         <small>{{ plan.days }} days · {{ plan.travellers }} {{ plan.travellers === 1 ? 'traveller' : 'travellers' }}</small>
         <strong>{{ formatKes(result.total) }}</strong>
@@ -106,260 +349,7 @@
         {{ isGuest ? 'Create an account' : 'See the full budget' }}
         <van-icon :name="isGuest ? 'user-o' : 'arrow'" />
       </button>
-      <p class="cta-hint">Itemised breakdown, a day-by-day view and the buffer you actually need.</p>
     </div>
-    </div>
-
-    <fieldset class="plan-lock" :disabled="!authReady || isGuest">
-    <section class="brief-card" aria-labelledby="brief-title">
-      <div class="section-heading">
-        <div>
-          <div class="section-kicker">{{ finished ? 'Your brief' : 'Trip brief' }}</div>
-          <h2 id="brief-title">{{ finished ? 'Ready when you are' : STEP_TITLES[stepIndex] }}</h2>
-        </div>
-        <span v-if="!finished" class="step-count">{{ stepIndex + 1 }} of {{ TOTAL_STEPS }}</span>
-      </div>
-
-      <div v-if="!finished" class="wizard-bar" aria-hidden="true">
-        <span :style="{ width: `${((stepIndex + 1) / TOTAL_STEPS) * 100}%` }"></span>
-      </div>
-
-      <div v-if="!finished && stepIndex === 0" class="wizard-step">
-        <p class="step-hint">When do you land, and who is coming with you?</p>
-        <label class="date-field">
-          <span>Arrival date</span>
-          <input v-model="plan.startDate" type="date" :min="todayIso" />
-        </label>
-        <div class="counter-row">
-          <div class="counter">
-            <span class="counter-label">Days in Nairobi</span>
-            <div class="counter-control">
-              <button type="button" aria-label="One day fewer" @click="bump('days', -1)">−</button>
-              <output>{{ plan.days }}</output>
-              <button type="button" aria-label="One day more" @click="bump('days', 1)">+</button>
-            </div>
-          </div>
-          <div class="counter">
-            <span class="counter-label">Travellers</span>
-            <div class="counter-control">
-              <button type="button" aria-label="One traveller fewer" @click="bump('travellers', -1)">−</button>
-              <output>{{ plan.travellers }}</output>
-              <button type="button" aria-label="One traveller more" @click="bump('travellers', 1)">+</button>
-            </div>
-          </div>
-        </div>
-        <p class="step-foot">{{ dateRange }}</p>
-      </div>
-
-      <div v-else-if="!finished && stepIndex === 1" class="wizard-step">
-        <p class="step-hint">Pick the comfort level you actually want to pay for.</p>
-        <div class="style-grid">
-          <button
-            v-for="style in STYLES"
-            :key="style.id"
-            type="button"
-            class="style-option"
-            :class="{ selected: plan.style === style.id }"
-            :aria-pressed="plan.style === style.id"
-            @click="plan.style = style.id"
-          >
-            <span class="style-name">{{ style.name }}</span>
-            <span class="style-tagline">{{ style.tagline }}</span>
-            <span class="style-price">{{ formatKes(nightlyRate(style.id)) }} {{ style.id === 'budget' ? 'per bed' : 'per room' }}</span>
-          </button>
-        </div>
-      </div>
-
-      <div v-else-if="!finished && stepIndex === 2" class="wizard-step">
-        <p class="step-hint">Where you sleep decides the ride home at night.</p>
-        <div class="area-grid">
-          <button
-            v-for="area in NEIGHBOURHOODS"
-            :key="area.id"
-            type="button"
-            class="area-option"
-            :class="{ selected: plan.area === area.id }"
-            :aria-pressed="plan.area === area.id"
-            @click="plan.area = area.id"
-          >
-            <span class="area-name">{{ area.name }}</span>
-            <span class="area-price">{{ formatKes(area.nightly[plan.style]) }}</span>
-          </button>
-        </div>
-        <p class="area-blurb">{{ selectedArea.blurb }}</p>
-      </div>
-
-      <div v-else-if="!finished && stepIndex === 3" class="wizard-step">
-        <p class="step-hint">How you eat, and how hard you want to push each day.</p>
-        <fieldset class="field-group">
-          <legend>How you eat</legend>
-          <div class="slider-head">
-            <strong>{{ FOOD_STEPS[plan.food].label }}</strong>
-            <span>{{ FOOD_STEPS[plan.food].detail }}</span>
-          </div>
-          <input
-            v-model.number="plan.food"
-            class="range"
-            type="range"
-            min="0"
-            :max="FOOD_STEPS.length - 1"
-            step="1"
-            aria-label="Food style"
-          />
-          <div class="range-scale" aria-hidden="true">
-            <span>{{ FOOD_STEPS[0].label }}</span>
-            <span>{{ FOOD_STEPS[FOOD_STEPS.length - 1].label }}</span>
-          </div>
-        </fieldset>
-
-        <fieldset class="field-group">
-          <legend>How busy your days are</legend>
-          <div class="slider-head">
-            <strong>{{ INTENSITY_STEPS[plan.intensity].label }}</strong>
-            <span>{{ INTENSITY_STEPS[plan.intensity].detail }}</span>
-          </div>
-          <input
-            v-model.number="plan.intensity"
-            class="range"
-            type="range"
-            min="0"
-            :max="INTENSITY_STEPS.length - 1"
-            step="1"
-            aria-label="Activity pace"
-          />
-          <div class="range-scale" aria-hidden="true">
-            <span>{{ INTENSITY_STEPS[0].label }}</span>
-            <span>{{ INTENSITY_STEPS[INTENSITY_STEPS.length - 1].label }}</span>
-          </div>
-        </fieldset>
-      </div>
-
-      <div v-else-if="!finished" class="wizard-step">
-        <p class="step-hint">Anything extra, and how much breathing room to leave.</p>
-        <fieldset class="field-group">
-          <legend>Shopping and gifts <span class="legend-note">per person</span></legend>
-          <div class="chip-row">
-            <button
-              v-for="option in SHOPPING_OPTIONS"
-              :key="option"
-              type="button"
-              class="chip"
-              :class="{ selected: plan.shopping === option }"
-              :aria-pressed="plan.shopping === option"
-              @click="plan.shopping = option"
-            >
-              {{ option ? formatKes(option) : 'None' }}
-            </button>
-          </div>
-        </fieldset>
-
-        <fieldset class="field-group">
-          <legend>Safety buffer</legend>
-          <div class="chip-row">
-            <button
-              v-for="option in BUFFER_OPTIONS"
-              :key="option"
-              type="button"
-              class="chip"
-              :class="{ selected: plan.buffer === option }"
-              :aria-pressed="plan.buffer === option"
-              @click="plan.buffer = option"
-            >
-              {{ option }}%
-            </button>
-          </div>
-          <p class="field-hint">Covers the late-night Bolt, the extra beer and the fare that rose while you were eating.</p>
-        </fieldset>
-
-        <fieldset class="field-group">
-          <legend>Add-ons</legend>
-          <button
-            v-for="extra in EXTRAS"
-            :key="extra.id"
-            type="button"
-            class="toggle-row"
-            role="switch"
-            :aria-checked="Boolean(plan[extra.id])"
-            @click="plan[extra.id] = plan[extra.id] ? 0 : 1"
-          >
-            <span class="toggle-copy">
-              <strong>{{ extra.label }}</strong>
-              <small>{{ extra.detail }}</small>
-            </span>
-            <span class="toggle-price">{{ extra.price }}</span>
-            <span class="toggle-switch" :class="{ on: plan[extra.id] }" aria-hidden="true">
-              <span></span>
-            </span>
-          </button>
-        </fieldset>
-      </div>
-
-      <div v-else class="wizard-step">
-        <dl class="brief-facts">
-          <div>
-            <dt>Dates</dt>
-            <dd>{{ dateRange }}</dd>
-          </div>
-          <div>
-            <dt>Party</dt>
-            <dd>{{ plan.travellers }} {{ plan.travellers === 1 ? 'traveller' : 'travellers' }}</dd>
-          </div>
-          <div>
-            <dt>Style</dt>
-            <dd>{{ styleName(plan.style) }}</dd>
-          </div>
-          <div>
-            <dt>Staying in</dt>
-            <dd>{{ selectedArea.name }}</dd>
-          </div>
-          <div>
-            <dt>Eating</dt>
-            <dd>{{ FOOD_STEPS[plan.food].label }}</dd>
-          </div>
-          <div>
-            <dt>Pace</dt>
-            <dd>{{ INTENSITY_STEPS[plan.intensity].label }}</dd>
-          </div>
-        </dl>
-        <button class="edit-brief" type="button" @click="startOver">
-          <van-icon name="edit" /> Change answers
-        </button>
-      </div>
-
-      <div v-if="!finished" class="step-nav">
-        <button class="step-back" type="button" :disabled="stepIndex === 0" @click="stepIndex -= 1">
-          <van-icon name="arrow-left" /> Back
-        </button>
-        <button class="step-next" type="button" @click="nextStep">
-          {{ stepIndex === TOTAL_STEPS - 1 ? 'Build the day plan' : 'Continue' }}
-          <van-icon name="arrow" />
-        </button>
-      </div>
-    </section>
-
-    <section class="templates" aria-labelledby="templates-title">
-      <div class="section-heading">
-        <div>
-          <div class="section-kicker">Shortcuts</div>
-          <h2 id="templates-title">Start from a familiar trip</h2>
-        </div>
-      </div>
-      <div class="chip-row">
-        <button
-          v-for="template in TRIP_TEMPLATES"
-          :key="template.id"
-          type="button"
-          class="chip template-chip"
-          @click="applyTemplate(template)"
-        >
-          {{ template.label }}
-          <small>{{ template.days }} days · {{ styleName(template.style) }}</small>
-        </button>
-      </div>
-    </section>
-    </fieldset>
-
-    <TripCalendar v-if="showCalendar" class="calendar-slot" :plan="plan" :result="result" />
 
     <p class="price-note">{{ PRICE_NOTE }}</p>
   </main>
@@ -409,19 +399,20 @@ const stopAuthWatch = onAuthStateChanged(auth, (user) => {
 })
 onUnmounted(stopAuthWatch)
 
-const storedTheme = typeof localStorage !== 'undefined' ? localStorage.getItem('nairobi-plan') : null
+const storedPlan = typeof localStorage !== 'undefined' ? localStorage.getItem('nairobi-plan') : null
 let initial = DEFAULT_PLAN
 try {
-  if (storedTheme) initial = normalisePlan(JSON.parse(storedTheme))
+  if (storedPlan) initial = normalisePlan(JSON.parse(storedPlan))
 } catch {
   initial = DEFAULT_PLAN
 }
 
 const plan = reactive({ ...initial })
 const result = computed(() => buildBudget(plan))
-const selectedArea = computed(() => NEIGHBOURHOODS.find((item) => item.id === plan.area) || NEIGHBOURHOODS[0])
+const selectedArea = computed(
+  () => NEIGHBOURHOODS.find((item) => item.id === plan.area) || NEIGHBOURHOODS[0]
+)
 
-// The brief is asked one question at a time; the day plan appears once it is done.
 const TOTAL_STEPS = 5
 const STEP_TITLES = [
   'When are you coming?',
@@ -430,8 +421,16 @@ const STEP_TITLES = [
   'How you eat and move',
   'Anything extra?',
 ]
+const STEP_HINTS = [
+  'Your arrival date sets the calendar. Days includes the day you land.',
+  'Comfort level decides the room, the ride and the plate.',
+  'Somewhere close to what you came for, and cheap to get home from at night.',
+  'Street food to fine dining, slow days to packed ones.',
+  'Gifts, a buffer for surprises, and the big day trips.',
+]
+
 const stepIndex = ref(0)
-const finished = ref(Boolean(storedTheme))
+const finished = ref(Boolean(storedPlan))
 const showCalendar = computed(() => finished.value || isGuest.value)
 const todayIso = new Date().toISOString().slice(0, 10)
 
@@ -449,6 +448,37 @@ const dateRange = computed(() => {
   const { start, end } = planDates(plan)
   if (plan.days === 1) return formatShortDate(start)
   return `${formatShortDate(start)} → ${formatShortDate(end)}`
+})
+
+const briefRows = computed(() => [
+  { label: 'Dates', value: dateRange.value },
+  { label: 'Party', value: `${plan.travellers} ${plan.travellers === 1 ? 'traveller' : 'travellers'}` },
+  { label: 'Style', value: styleName(plan.style) },
+  { label: 'Staying in', value: selectedArea.value.name },
+  { label: 'Eating', value: FOOD_STEPS[plan.food].label },
+  { label: 'Pace', value: INTENSITY_STEPS[plan.intensity].label },
+])
+
+const SEGMENT_COLORS = {
+  accommodation: '#2f6b4b',
+  food: '#c2683a',
+  transport: '#c58f3f',
+  activities: '#7d9a76',
+  shopping: '#9b7a5f',
+  addons: '#4a6b5a',
+  buffer: '#b9a894',
+}
+
+const segments = computed(() => {
+  const rows = result.value.categories.filter((item) => item.amount > 0)
+  const total = rows.reduce((sum, item) => sum + item.amount, 0) || 1
+  return rows.map((item) => ({
+    id: item.id,
+    label: item.label,
+    amount: item.amount,
+    pct: (item.amount / total) * 100,
+    color: SEGMENT_COLORS[item.id] || '#9b7a5f',
+  }))
 })
 
 const EXTRAS = computed(() => {
@@ -523,7 +553,9 @@ watch(plan, (value) => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 0 6px;
+  gap: 12px;
+  padding: 18px 0 16px;
+  border-bottom: 1px solid var(--color-line);
 }
 
 .brand {
@@ -535,9 +567,9 @@ watch(plan, (value) => {
 }
 
 .brand-mark {
-  width: 38px;
-  height: 38px;
-  border-radius: 9px;
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
 }
 
 .brand-copy {
@@ -547,224 +579,272 @@ watch(plan, (value) => {
 }
 
 .brand-copy strong {
-  font-size: 16px;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-size: 17px;
+  letter-spacing: -0.01em;
 }
 
 .brand-copy small {
   color: var(--color-muted);
-  font-size: 11px;
-  letter-spacing: 0.14em;
+  font-size: 10px;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .guide-link {
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 8px 12px;
+  padding: 8px 10px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 4px;
   background: transparent;
   color: var(--color-green);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .theme-toggle {
   display: grid;
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
   place-items: center;
   border: 1px solid var(--color-line);
   border-radius: 50%;
-  background: var(--color-card);
+  background: transparent;
   color: var(--color-ink);
   cursor: pointer;
 }
 
 .theme-icon {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
 }
 
 .hero {
-  padding: 18px 0 22px;
+  padding: 30px 0 0;
 }
 
 .eyebrow {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  margin: 0;
   color: var(--color-clay);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
 }
 
-.eyebrow-line {
-  width: 22px;
+.eyebrow span {
+  width: 26px;
   height: 1px;
   background: currentColor;
 }
 
 .hero h1 {
-  margin: 12px 0 10px;
-  font-size: clamp(30px, 8vw, 42px);
-  font-weight: 650;
-  letter-spacing: -0.035em;
-  line-height: 1.05;
-}
-
-.hero h1 span {
-  color: var(--color-green);
-}
-
-.hero > p {
-  max-width: 46ch;
-  margin: 0;
-  color: var(--color-muted);
-  font-size: 14.5px;
-}
-
-.estimate-card {
-  display: grid;
-  gap: 16px;
-  margin-top: 20px;
-  padding: 20px;
-  border-radius: 20px;
-  background: var(--gradient-deep);
-  box-shadow: var(--shadow-card);
-  color: var(--on-deep);
-}
-
-.estimate-main {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.estimate-label {
-  color: var(--on-deep-warm);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.estimate-main strong {
-  font-size: clamp(28px, 9vw, 36px);
-  font-weight: 650;
-  letter-spacing: -0.03em;
-}
-
-.estimate-usd {
-  font-size: 12.5px;
-  opacity: 0.72;
-}
-
-.estimate-facts {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin: 0;
-  padding-top: 14px;
-  border-top: 1px solid rgba(253, 246, 236, 0.24);
-}
-
-.estimate-facts dt {
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.66;
-}
-
-.estimate-facts dd {
-  margin: 2px 0 0;
-  font-size: 14px;
+  margin: 16px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 9vw, 46px);
   font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.03;
+  text-wrap: balance;
 }
 
-.brief-card {
+.hero h1 em {
+  color: var(--color-green);
+  font-style: italic;
+}
+
+.lede {
+  max-width: 42ch;
+  margin: 14px 0 0;
+  color: var(--color-muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.receipt {
+  margin-top: 26px;
   padding: 20px;
-  border-radius: 22px;
+  border: 1px solid var(--color-line);
+  border-radius: 3px;
   background: var(--color-card);
-  box-shadow: var(--shadow-card);
 }
 
-.section-heading {
+.receipt-head {
   display: flex;
-  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 18px;
-}
-
-.section-kicker {
   color: var(--color-clay);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
-.section-heading h2 {
-  margin: 4px 0 0;
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.step-count {
-  flex: 0 0 auto;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--color-green-soft);
-  color: var(--color-green);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-.wizard-bar {
-  height: 4px;
-  margin: -4px 0 20px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--color-line);
-}
-
-.wizard-bar span {
+.receipt-total {
   display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--color-green);
-  transition: width 240ms ease;
+  margin-top: 12px;
+  font-family: var(--font-display);
+  font-size: clamp(36px, 10vw, 46px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
-.wizard-step {
+.receipt-usd {
+  display: block;
+  margin-top: 6px;
+  color: var(--color-muted);
+  font-size: 12.5px;
+}
+
+.receipt-facts {
   display: grid;
-  gap: 16px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px dashed var(--color-line);
 }
 
-.step-hint {
+.receipt-facts dt {
+  color: var(--color-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.receipt-facts dd {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+.guest-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 12px 0 12px 14px;
+  border-left: 2px solid var(--color-clay);
+}
+
+.guest-note p {
+  flex: 1;
   margin: 0;
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
-.step-foot {
+.guest-note strong {
+  color: var(--color-ink);
+}
+
+.guest-note button {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border: 1px solid var(--color-green);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--color-green);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.plan-lock {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.plan-lock[disabled] button:disabled,
+.plan-lock[disabled] input:disabled,
+.plan-lock[disabled] select:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.ask-card {
+  margin-top: 24px;
+  padding: 24px 20px;
+  border: 1px solid var(--color-line);
+  border-radius: 3px;
+  background: var(--color-card);
+}
+
+.ask-progress {
+  display: flex;
+  gap: 5px;
+}
+
+.ask-progress span {
+  height: 2px;
+  flex: 1;
+  background: var(--color-line);
+}
+
+.ask-progress span.done {
+  background: var(--color-green);
+}
+
+.ask-progress span.current {
+  background: var(--color-clay);
+}
+
+.ask-count {
+  margin: 18px 0 0;
+  color: var(--color-clay);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.ask-card h2 {
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(25px, 6.5vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.ask-hint {
+  margin: 8px 0 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.ask-body {
+  display: grid;
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.ask-foot {
   margin: 0;
   color: var(--color-green);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -773,232 +853,152 @@ watch(plan, (value) => {
   gap: 6px;
 }
 
-.date-field span {
+.date-field span,
+.chip-label,
+.counter-label {
   color: var(--color-muted);
-  font-size: 11.5px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .date-field input {
   width: 100%;
-  padding: 11px 13px;
+  padding: 12px 13px;
   border: 1px solid var(--color-line);
-  border-radius: 12px;
-  background: var(--color-card);
-  color: var(--color-ink);
-  font: inherit;
-  font-size: 14px;
-}
-
-.step-nav {
-  display: flex;
-  gap: 10px;
-  margin-top: 22px;
-}
-
-.step-back,
-.step-next {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 13px 16px;
-  border-radius: 14px;
-  font-size: 14px;
-  font-weight: 650;
-  cursor: pointer;
-}
-
-.step-back {
-  flex: 0 0 auto;
-  padding-inline: 18px;
-  border: 1px solid var(--color-line);
+  border-radius: 3px;
   background: transparent;
   color: var(--color-ink);
-}
-
-.step-back:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.step-next {
-  border: 0;
-  background: var(--color-green);
-  color: var(--color-on-green);
-}
-
-.brief-facts {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-}
-
-.brief-facts div {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--color-line);
-}
-
-.brief-facts dt {
-  color: var(--color-muted);
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.brief-facts dd {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  text-align: right;
-}
-
-.edit-brief {
-  justify-self: start;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 14px;
-  border: 1px solid var(--color-line);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--color-green);
   font: inherit;
-  font-size: 12.5px;
-  font-weight: 650;
-  cursor: pointer;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
 }
 
 .counter-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 18px;
 }
 
 .counter {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 14px;
-  border: 1px solid var(--color-line);
-  border-radius: 16px;
-}
-
-.counter-label {
-  color: var(--color-muted);
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-line);
 }
 
 .counter-control {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 
 .counter-control button {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border: 1px solid var(--color-line);
   border-radius: 50%;
   background: transparent;
   color: var(--color-ink);
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1;
   cursor: pointer;
 }
 
 .counter-control output {
-  font-size: 20px;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.choice-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 0;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.choice-row:last-of-type {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.choice-dot {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 auto;
+  border: 1px solid var(--color-line);
+  border-radius: 50%;
+}
+
+.choice-row.selected .choice-dot {
+  border-color: var(--color-green);
+  background: var(--color-green);
+  box-shadow: inset 0 0 0 2px var(--color-card);
+}
+
+.choice-main {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.choice-main strong {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.choice-row.selected .choice-main strong {
+  color: var(--color-green);
+}
+
+.choice-main small {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.choice-price {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 12.5px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
 
-.field-group {
-  margin: 22px 0 0;
-  padding: 0;
-  border: 0;
-}
-
-.field-group legend {
-  margin-bottom: 10px;
-  padding: 0;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.choice-price i {
   color: var(--color-muted);
-}
-
-.legend-note {
+  font-size: 10px;
+  font-style: normal;
   font-weight: 500;
-  letter-spacing: 0.02em;
-  text-transform: none;
-}
-
-.style-grid {
-  display: grid;
-  gap: 8px;
-}
-
-.style-option {
-  display: grid;
-  gap: 2px;
-  padding: 14px 16px;
-  border: 1px solid var(--color-line);
-  border-radius: 16px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-
-.style-option.selected {
-  border-color: var(--color-green);
-  background: var(--color-green-soft);
-}
-
-.style-name {
-  font-size: 15px;
-  font-weight: 650;
-}
-
-.style-tagline {
-  color: var(--color-muted);
-  font-size: 12.5px;
-}
-
-.style-price {
-  margin-top: 4px;
-  color: var(--color-green);
-  font-size: 12px;
-  font-weight: 600;
 }
 
 .area-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
-.area-option {
+.area-tile {
   display: grid;
-  gap: 2px;
-  padding: 10px 12px;
+  gap: 3px;
+  padding: 12px;
   border: 1px solid var(--color-line);
-  border-radius: 14px;
+  border-radius: 3px;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -1006,14 +1006,14 @@ watch(plan, (value) => {
   cursor: pointer;
 }
 
-.area-option.selected {
+.area-tile.selected {
   border-color: var(--color-green);
   background: var(--color-green-soft);
 }
 
 .area-name {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 650;
 }
 
 .area-price {
@@ -1023,9 +1023,17 @@ watch(plan, (value) => {
 }
 
 .area-blurb {
-  margin: 10px 0 0;
+  margin: 0;
   color: var(--color-muted);
   font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.slider-block {
+  display: grid;
+  gap: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-line);
 }
 
 .slider-head {
@@ -1033,22 +1041,23 @@ watch(plan, (value) => {
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 6px;
 }
 
 .slider-head strong {
-  font-size: 14.5px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
 }
 
 .slider-head span {
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: 11.5px;
   text-align: end;
 }
 
 .range {
   width: 100%;
-  height: 34px;
+  height: 32px;
   margin: 0;
   accent-color: var(--color-green);
   background: transparent;
@@ -1059,7 +1068,12 @@ watch(plan, (value) => {
   display: flex;
   justify-content: space-between;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 10.5px;
+}
+
+.chip-block {
+  display: grid;
+  gap: 8px;
 }
 
 .chip-row {
@@ -1069,13 +1083,13 @@ watch(plan, (value) => {
 }
 
 .chip {
-  padding: 9px 14px;
+  padding: 8px 13px;
   border: 1px solid var(--color-line);
   border-radius: 999px;
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -1086,10 +1100,8 @@ watch(plan, (value) => {
   color: var(--color-on-green);
 }
 
-.field-hint {
-  margin: 10px 0 0;
-  color: var(--color-muted);
-  font-size: 12px;
+.toggle-block {
+  border-top: 1px solid var(--color-line);
 }
 
 .toggle-row {
@@ -1099,7 +1111,7 @@ watch(plan, (value) => {
   width: 100%;
   padding: 13px 0;
   border: 0;
-  border-top: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -1116,8 +1128,8 @@ watch(plan, (value) => {
 }
 
 .toggle-copy strong {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 650;
 }
 
 .toggle-copy small {
@@ -1134,20 +1146,20 @@ watch(plan, (value) => {
 
 .toggle-switch {
   display: flex;
-  align-items: center;
-  width: 40px;
-  height: 23px;
+  width: 38px;
+  height: 22px;
   flex: 0 0 auto;
+  align-items: center;
   padding: 2px;
   border-radius: 999px;
   background: var(--color-switch-off);
 }
 
 .toggle-switch span {
-  width: 19px;
-  height: 19px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  background: #fffdf8;
+  background: var(--color-card);
   transition: transform 180ms ease;
 }
 
@@ -1156,83 +1168,173 @@ watch(plan, (value) => {
 }
 
 .toggle-switch.on span {
-  transform: translateX(17px);
+  transform: translateX(16px);
+}
+
+.ask-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.link-back {
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.link-back:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ask-next {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 13px 20px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--color-green);
+  color: var(--color-on-green);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+}
+
+.brief-rows {
+  margin: 20px 0 0;
+}
+
+.brief-rows div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.brief-rows div:last-child {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.brief-rows dt {
+  color: var(--color-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.brief-rows dd {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 650;
+  text-align: right;
 }
 
 .templates {
-  margin-top: 26px;
+  margin-top: 24px;
+}
+
+.slim-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.slim-heading h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.slim-heading span {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 .template-chip {
   display: grid;
   gap: 2px;
-  padding: 11px 16px;
-  border-radius: 16px;
+  padding: 10px 14px;
+  border-radius: 3px;
   text-align: start;
 }
 
 .template-chip small {
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 500;
 }
 
-.plan-lock {
-  display: block;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.plan-lock[disabled] button:disabled,
-.plan-lock[disabled] input:disabled,
-.plan-lock[disabled] select:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
-.guest-banner {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 14px;
-  padding: 12px 14px;
+.money-card {
+  margin-top: 24px;
+  padding: 22px 20px;
   border: 1px solid var(--color-line);
-  border-radius: 14px;
+  border-radius: 3px;
   background: var(--color-card);
 }
 
-.guest-banner-copy {
-  min-width: 0;
-  flex: 1;
+.money-bar {
+  display: flex;
+  height: 10px;
+  margin: 16px 0 0;
+  overflow: hidden;
+  border-radius: 2px;
 }
 
-.guest-banner-copy strong {
+.money-bar span {
+  height: 100%;
+}
+
+.money-rows {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.money-rows li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid var(--color-line);
   font-size: 12.5px;
 }
 
-.guest-banner-copy p {
-  margin: 2px 0 0;
-  color: var(--color-muted);
-  font-size: 11px;
-  line-height: 1.45;
-}
-
-.guest-banner-action {
+.money-rows i {
+  width: 9px;
+  height: 9px;
   flex: 0 0 auto;
-  padding: 8px 12px;
-  border: 0;
-  border-radius: 9px;
-  background: var(--color-green);
-  color: var(--color-on-green);
-  font: inherit;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
+  border-radius: 1px;
 }
 
-.sticky-cta {
+.money-rows span {
+  flex: 1;
+  color: var(--color-muted);
+}
+
+.money-rows b {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.cta-bar {
   position: fixed;
   z-index: 18;
   inset-inline: 0;
@@ -1256,13 +1358,14 @@ watch(plan, (value) => {
 
 .cta-copy small {
   color: var(--color-muted);
-  font-size: 11.5px;
+  font-size: 11px;
 }
 
 .cta-copy strong {
-  font-size: 18px;
-  font-weight: 650;
+  font-family: var(--font-display);
+  font-size: 20px;
   letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .cta-button {
@@ -1271,63 +1374,50 @@ watch(plan, (value) => {
   gap: 6px;
   padding: 13px 18px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 3px;
   background: var(--color-green);
   color: var(--color-on-green);
-  font-size: 14px;
-  font-weight: 650;
+  font-size: 13.5px;
+  font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
 }
 
-/* Only shown in the desktop summary card. */
-.cta-hint {
-  display: none;
-}
-
 .price-note {
-  margin: 26px 0 0;
+  margin: 28px 0 0;
   color: var(--color-muted);
   font-size: 11.5px;
-  line-height: 1.5;
+  line-height: 1.55;
   text-align: center;
 }
 
-:root[data-theme="dark"] .estimate-usd,
-:root[data-theme="dark"] .estimate-facts dt {
-  opacity: 0.8;
-}
-
-@media (min-width: 720px) {
-  .planner-page {
-    padding-inline: 32px;
-  }
-
-  .style-grid {
-    grid-template-columns: repeat(3, 1fr);
+@media (min-width: 640px) {
+  .area-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-/* Desktop: the estimate stays beside the form instead of being stacked behind it. */
 @media (min-width: 960px) {
   .planner-page {
     display: grid;
-    grid-template-columns: minmax(340px, 430px) minmax(0, 1fr);
+    grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
     grid-template-areas:
       "topbar   topbar"
       "intro    plan"
       "intro    calendar"
+      "intro    money"
+      "intro    cta"
       "note     note";
-    column-gap: 48px;
+    column-gap: 56px;
     align-items: start;
-    max-width: 1200px;
+    max-width: 1180px;
     margin: 0 auto;
-    padding: 0 40px 64px;
+    padding: 0 40px 72px;
   }
 
   .topbar {
     grid-area: topbar;
-    padding: 24px 0 4px;
+    padding: 26px 0 18px;
   }
 
   .guide-link {
@@ -1341,228 +1431,48 @@ watch(plan, (value) => {
   }
 
   .hero {
-    padding: 28px 0 0;
+    padding: 44px 0 0;
   }
 
   .hero h1 {
-    font-size: 46px;
-    line-height: 1.03;
-  }
-
-  .hero > p {
-    max-width: 40ch;
-    font-size: 15.5px;
-  }
-
-  .estimate-card {
-    margin-top: 24px;
-    padding: 24px;
-    border-radius: 24px;
-  }
-
-  .estimate-label {
-    font-size: 12px;
-  }
-
-  .estimate-main strong {
-    font-size: 40px;
-  }
-
-  .estimate-facts {
-    gap: 14px;
-    padding-top: 16px;
-  }
-
-  .estimate-facts dt {
-    font-size: 11.5px;
-  }
-
-  .estimate-facts dd {
-    font-size: 15px;
-  }
-
-  .guest-banner {
-    margin: 18px 0 0;
-    padding: 14px 16px;
-  }
-
-  .guest-banner-copy strong {
-    font-size: 13.5px;
-  }
-
-  .guest-banner-copy p {
-    font-size: 12px;
-  }
-
-  .guest-banner-action {
-    padding: 9px 14px;
-    font-size: 12.5px;
+    font-size: 44px;
   }
 
   .plan-lock {
     grid-area: plan;
-    margin-top: 28px;
+    margin-top: 44px;
+  }
+
+  .ask-card {
+    padding: 30px 28px;
   }
 
   .calendar-slot {
     grid-area: calendar;
   }
 
-  .brief-card {
-    padding: 28px;
-    border-radius: 26px;
-  }
-
-  .templates {
-    margin-top: 32px;
-  }
-
-  .section-kicker {
-    font-size: 11px;
-  }
-
-  .section-heading h2 {
-    font-size: 21px;
-  }
-
-  .counter {
-    padding: 16px;
-  }
-
-  .counter-label {
-    font-size: 12px;
-  }
-
-  .counter-control output {
-    font-size: 22px;
-  }
-
-  .field-group {
-    margin-top: 26px;
-  }
-
-  .field-group legend {
-    font-size: 12.5px;
-  }
-
-  .style-option {
-    padding: 15px 18px;
-  }
-
-  .style-name {
-    font-size: 15.5px;
-  }
-
-  .style-tagline {
-    font-size: 13px;
-  }
-
-  .style-price {
-    font-size: 12.5px;
-  }
-
-  .area-grid {
-    grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
-  }
-
-  .area-name {
-    font-size: 13.5px;
-  }
-
-  .area-price {
-    font-size: 12px;
-  }
-
-  .area-blurb {
-    font-size: 13px;
-  }
-
-  .slider-head strong {
-    font-size: 15px;
-  }
-
-  .slider-head span {
-    font-size: 12.5px;
-  }
-
-  .range-scale {
-    font-size: 11.5px;
-  }
-
-  .chip {
-    font-size: 13.5px;
-  }
-
-  .field-hint {
-    font-size: 12.5px;
-  }
-
-  .toggle-row {
-    padding: 15px 0;
-  }
-
-  .toggle-copy strong {
-    font-size: 14.5px;
-  }
-
-  .toggle-copy small,
-  .toggle-price {
-    font-size: 12.5px;
-  }
-
-  .template-chip small {
-    font-size: 11.5px;
-  }
-
-  .sticky-cta {
-    position: static;
-    z-index: auto;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-    max-width: none;
-    margin: 20px 0 0;
-    padding: 20px;
-    border: 1px solid var(--color-line);
-    border-radius: 20px;
-    box-shadow: var(--shadow-card);
-  }
-
-  .cta-copy {
-    flex-direction: row;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .cta-copy small {
-    font-size: 12.5px;
-  }
-
-  /* The running total already sits in the card above. */
-  .cta-copy strong {
-    display: none;
-  }
-
-  .cta-button {
-    justify-content: center;
-    padding: 15px 18px;
-    font-size: 15px;
-  }
-
-  .cta-hint {
-    display: block;
-    margin: 0;
-    color: var(--color-muted);
-    font-size: 12px;
-    line-height: 1.5;
-    text-align: center;
+  .money-card {
+    grid-area: money;
   }
 
   .price-note {
     grid-area: note;
-    margin-top: 44px;
-    font-size: 12px;
+    margin-top: 40px;
+  }
+
+  .cta-bar {
+    position: static;
+    grid-area: cta;
+    width: 100%;
+    max-width: none;
+    margin: 24px 0 0;
+    padding: 16px 18px;
+    border: 1px solid var(--color-line);
+    border-radius: 3px;
+  }
+
+  .cta-button {
+    padding: 14px 20px;
   }
 }
 </style>
