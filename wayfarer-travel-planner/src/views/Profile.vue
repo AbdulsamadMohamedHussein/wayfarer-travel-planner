@@ -26,6 +26,15 @@ const handleSignOut = async () => {
   }
 }
 
+const startAnotherAccount = async () => {
+  try {
+    await signOut(auth)
+  } catch (error) {
+    console.error('Firebase sign-out failed:', error)
+  }
+  router.push('/signup')
+}
+
 </script>
 
 <template>
@@ -43,17 +52,17 @@ const handleSignOut = async () => {
       <div class="account-icon"><van-icon :name="authUser ? 'user-o' : 'add-o'" /></div>
       <div class="account-copy">
         <h2 id="account-title">{{ t('accountTitle') }}</h2>
-        <p v-if="authUser">{{ t('accountSignedIn') }} {{ authUser.email }}</p>
+        <p v-if="authUser">{{ t('accountSignedIn') }} {{ authUser.displayName || authUser.email }}</p>
         <p v-else>{{ t('accountDescription') }}</p>
       </div>
-      <button
-        v-if="authUser"
-        class="account-action"
-        type="button"
-        @click="handleSignOut"
-      >
-        {{ t('accountSignOut') }}
-      </button>
+      <div v-if="authUser" class="account-actions">
+        <button class="account-action" type="button" @click="handleSignOut">
+          {{ t('accountSignOut') }}
+        </button>
+        <button class="account-action account-action-ghost" type="button" @click="startAnotherAccount">
+          {{ t('accountCreateAnother') }}
+        </button>
+      </div>
       <button v-else class="account-action" type="button" @click="router.push({ path: '/signup', query: { mode: 'signin' } })">
         {{ t('authSignInButton') }}
       </button>
@@ -198,6 +207,18 @@ const handleSignOut = async () => {
   color: #28745a;
   font-size: 10px;
   font-weight: 700;
+}
+
+.account-actions {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 6px;
+}
+
+.account-action-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: #7d8b80;
 }
 
 .settings-section-icon {

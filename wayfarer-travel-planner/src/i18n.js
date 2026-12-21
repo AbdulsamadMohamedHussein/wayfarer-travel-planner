@@ -78,7 +78,18 @@ const translations = {
     authPasswordPlaceholder: 'Enter your password', authConfirmPassword: 'Confirm password',
     authWorking: 'Please wait…', authCreateButton: 'Create account', authSignInButton: 'Sign in',
     authFirebaseNote: 'Authentication is securely handled by Firebase.',
-    authHaveAccount: 'Already have an account?', authNeedAccount: 'New here?'
+    authHaveAccount: 'Already have an account?', authNeedAccount: 'New here?',
+    authUsername: 'Username', authUsernamePlaceholder: 'e.g. sam_travels',
+    authUsernameHint: '3–20 characters. Letters, numbers or underscores, starting with a letter.',
+    authUsernameInvalid: 'Usernames are 3–20 characters, start with a letter, and use only letters, numbers or underscores.',
+    authUsernameTaken: 'That username is already taken. Try another one.',
+    authPasswordTooWeak: 'Your password does not meet all four requirements yet.',
+    passwordRuleLength: 'At least 12 characters',
+    passwordRuleCapital: 'One capital letter',
+    passwordRuleNumber: 'One number',
+    passwordRuleSpecial: 'One special character (such as ! ? # $ %)',
+    authTooManyRequests: 'Too many attempts. Wait a minute and try again.',
+    accountCreateAnother: 'Create another account'
   },
   es: {
     explore: 'Explorar', ask: 'Preguntar', you: 'Tú', settings: 'Tus ajustes',

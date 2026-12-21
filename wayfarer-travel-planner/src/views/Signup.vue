@@ -1,14 +1,10 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   createUserWithEmailAndPassword,
-  FacebookAuthProvider,
-  GoogleAuthProvider,
-  OAuthProvider,
   signInWithEmailAndPassword,
-  signInWithPopup,
-  signInWithRedirect
+  updateProfile
 } from 'firebase/auth'
 import { auth } from '../firebase'
 import { t } from '../i18n'
@@ -16,82 +12,69 @@ import { t } from '../i18n'
 const router = useRouter()
 const route = useRoute()
 const mode = ref(route.query.mode === 'signin' ? 'signin' : 'signup')
-const email = ref('')
+const username = ref('')
 const password = ref('')
 const confirmPassword = ref('')
 const submitting = ref(false)
 const errorMessage = ref('')
 
+// Firebase Auth signs in with an email, so each username is mapped onto a
+// private address. It is never shown or mailed; it only keeps names unique.
+const ACCOUNT_DOMAIN = 'users.nairobi-budget.app'
+const usernamePattern = /^[A-Za-z][A-Za-z0-9_]{2,19}$/
+
 const firebaseErrorKeys = {
-  'auth/email-already-in-use': 'authEmailInUse',
-  'auth/invalid-email': 'authInvalidEmail',
-  'auth/weak-password': 'authWeakPassword',
+  'auth/email-already-in-use': 'authUsernameTaken',
+  'auth/invalid-email': 'authUsernameInvalid',
+  'auth/weak-password': 'authPasswordTooWeak',
   'auth/invalid-credential': 'authInvalidCredentials',
   'auth/user-not-found': 'authInvalidCredentials',
   'auth/wrong-password': 'authInvalidCredentials',
+  'auth/user-disabled': 'authInvalidCredentials',
   'auth/operation-not-allowed': 'authProviderDisabled',
   'auth/unauthorized-domain': 'authUnauthorizedDomain',
   'auth/network-request-failed': 'authNetworkError',
   'auth/internal-error': 'authNetworkError',
-  'auth/account-exists-with-different-credential': 'authAccountExists',
-  'auth/popup-closed-by-user': 'authPopupClosed'
+  'auth/too-many-requests': 'authTooManyRequests'
 }
 
-const createProvider = (providerName) => {
-  if (providerName === 'google') {
-    const provider = new GoogleAuthProvider()
-    provider.setCustomParameters({ prompt: 'select_account' })
-    return provider
-  }
-  if (providerName === 'facebook') {
-    const provider = new FacebookAuthProvider()
-    provider.addScope('email')
-    return provider
-  }
-  const provider = new OAuthProvider('apple.com')
-  provider.addScope('email')
-  provider.addScope('name')
-  return provider
-}
+const passwordRules = computed(() => [
+  { id: 'length', label: t('passwordRuleLength'), met: password.value.length >= 12 },
+  { id: 'capital', label: t('passwordRuleCapital'), met: /[A-Z]/.test(password.value) },
+  { id: 'number', label: t('passwordRuleNumber'), met: /[0-9]/.test(password.value) },
+  { id: 'special', label: t('passwordRuleSpecial'), met: /[^A-Za-z0-9]/.test(password.value) }
+])
 
-const signInWithProvider = async (providerName) => {
-  errorMessage.value = ''
-  submitting.value = true
-  try {
-    await signInWithPopup(auth, createProvider(providerName))
-    await router.replace('/profile')
-  } catch (error) {
-    if (error.code === 'auth/popup-blocked') {
-      try {
-        await signInWithRedirect(auth, createProvider(providerName))
-        return
-      } catch (redirectError) {
-        console.error('Firebase social sign-in redirect failed:', redirectError)
-        errorMessage.value = t(firebaseErrorKeys[redirectError.code] || 'authUnexpectedError')
-      }
-    } else {
-      if (!firebaseErrorKeys[error.code]) console.error('Firebase social sign-in failed:', error)
-      errorMessage.value = t(firebaseErrorKeys[error.code] || 'authUnexpectedError')
-    }
-  } finally {
-    submitting.value = false
-  }
-}
+const passwordIsStrong = computed(() => passwordRules.value.every((rule) => rule.met))
 
 const submit = async () => {
   errorMessage.value = ''
-  if (mode.value === 'signup' && password.value !== confirmPassword.value) {
-    errorMessage.value = t('authPasswordMismatch')
+  const name = username.value.trim()
+
+  if (!usernamePattern.test(name)) {
+    errorMessage.value = t('authUsernameInvalid')
     return
+  }
+
+  if (mode.value === 'signup') {
+    if (!passwordIsStrong.value) {
+      errorMessage.value = t('authPasswordTooWeak')
+      return
+    }
+    if (password.value !== confirmPassword.value) {
+      errorMessage.value = t('authPasswordMismatch')
+      return
+    }
   }
 
   submitting.value = true
   try {
-    const normalizedEmail = email.value.trim()
+    const accountEmail = `${name.toLowerCase()}@${ACCOUNT_DOMAIN}`
     if (mode.value === 'signup') {
-      await createUserWithEmailAndPassword(auth, normalizedEmail, password.value)
+      const credential = await createUserWithEmailAndPassword(auth, accountEmail, password.value)
+      await updateProfile(credential.user, { displayName: name })
     } else {
-      await signInWithEmailAndPassword(auth, normalizedEmail, password.value)
+      await signInWithEmailAndPassword(auth, accountEmail, password.value)
     }
     await router.replace('/profile')
   } catch (error) {
@@ -105,6 +88,8 @@ const submit = async () => {
 const toggleMode = () => {
   mode.value = mode.value === 'signup' ? 'signin' : 'signup'
   errorMessage.value = ''
+  password.value = ''
+  confirmPassword.value = ''
 }
 </script>
 
@@ -126,51 +111,44 @@ const toggleMode = () => {
       <h1>{{ mode === 'signup' ? t('authCreateTitle') : t('authSignInTitle') }}</h1>
       <p class="auth-description">{{ t('authDescription') }}</p>
 
-      <div class="social-auth">
-        <button type="button" class="social-button" :disabled="submitting" @click="signInWithProvider('google')">
-          <span class="social-mark google-mark" aria-hidden="true">G</span>
-          <span>{{ t('authContinueGoogle') }}</span>
-        </button>
-        <button type="button" class="social-button" :disabled="submitting" @click="signInWithProvider('apple')">
-          <span class="social-mark apple-mark" aria-hidden="true">A</span>
-          <span>{{ t('authContinueApple') }}</span>
-        </button>
-        <button type="button" class="social-button" :disabled="submitting" @click="signInWithProvider('facebook')">
-          <span class="social-mark facebook-mark" aria-hidden="true">f</span>
-          <span>{{ t('authContinueFacebook') }}</span>
-        </button>
-      </div>
-      <div class="auth-divider"><span>{{ t('authOrEmail') }}</span></div>
-
       <form class="auth-form" @submit.prevent="submit">
         <label>
-          <span>{{ t('authEmail') }}</span>
+          <span>{{ t('authUsername') }}</span>
           <input
-            v-model="email"
-            type="email"
-            autocomplete="email"
-            :placeholder="t('authEmailPlaceholder')"
+            v-model="username"
+            type="text"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            :placeholder="t('authUsernamePlaceholder')"
             required
           />
         </label>
+        <p class="auth-hint">{{ t('authUsernameHint') }}</p>
         <label>
           <span>{{ t('authPassword') }}</span>
           <input
             v-model="password"
             :autocomplete="mode === 'signup' ? 'new-password' : 'current-password'"
             type="password"
-            minlength="6"
+            :minlength="mode === 'signup' ? 12 : null"
             :placeholder="t('authPasswordPlaceholder')"
             required
           />
         </label>
+        <ul v-if="mode === 'signup'" class="password-rules">
+          <li v-for="rule in passwordRules" :key="rule.id" :class="{ met: rule.met }">
+            <van-icon :name="rule.met ? 'checked' : 'circle'" />
+            <span>{{ rule.label }}</span>
+          </li>
+        </ul>
         <label v-if="mode === 'signup'">
           <span>{{ t('authConfirmPassword') }}</span>
           <input
             v-model="confirmPassword"
             type="password"
             autocomplete="new-password"
-            minlength="6"
+            minlength="12"
             :placeholder="t('authConfirmPassword')"
             required
           />
@@ -405,6 +383,43 @@ const toggleMode = () => {
   box-shadow: 0 0 0 3px rgba(52, 115, 82, 0.1);
 }
 
+.auth-hint {
+  margin: -4px 0 0;
+  color: #8a978e;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.password-rules {
+  display: grid;
+  gap: 5px;
+  margin: -3px 0 1px;
+  padding: 9px 11px;
+  border: 1px solid #e8ece8;
+  border-radius: 9px;
+  background: #fafcf9;
+  list-style: none;
+}
+
+.password-rules li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #8a978e;
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+.password-rules li.met {
+  color: #28745a;
+  font-weight: 600;
+}
+
+.password-rules .van-icon {
+  flex: 0 0 auto;
+  font-size: 12px;
+}
+
 .auth-error {
   margin: 0;
   padding: 9px 10px;
@@ -512,6 +527,23 @@ const toggleMode = () => {
 
 :global([data-theme="dark"] .auth-form input::placeholder) {
   color: #87988c;
+}
+
+:global([data-theme="dark"] .auth-hint) {
+  color: #9aaa9f;
+}
+
+:global([data-theme="dark"] .password-rules) {
+  border-color: #334237;
+  background: #16211a;
+}
+
+:global([data-theme="dark"] .password-rules li) {
+  color: #9aaa9f;
+}
+
+:global([data-theme="dark"] .password-rules li.met) {
+  color: #a6d3a9;
 }
 
 :global([data-theme="dark"] .auth-divider::before),
