@@ -1,295 +1,24 @@
-<script setup>
-import { computed, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { showToast } from 'vant'
-import { language, setTheme, t, theme } from '../i18n'
-
-const router = useRouter()
-const showCityPicker = ref(false)
-const destinationSearch = ref('')
-const isDarkMode = computed(() => theme.value === 'dark' ||
-  (theme.value === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches))
-
-const toggleTheme = () => setTheme(isDarkMode.value ? 'light' : 'dark')
-
-const formData = reactive({
-  city: '',
-  cities: [],
-  budget: '',
-  days: '',
-  currency: 'CNY',
-  pace: 3,
-  traveler: 'solo',
-  mustInclude: '',
-  avoid: '',
-  templateTag: ''
-})
-
-const specificsOpen = ref(false)
-
-const destinations = [
-  ['Beijing', 'CN', 'CNY'], ['Shanghai', 'CN', 'CNY'], ['Chengdu', 'CN', 'CNY'],
-  ['Guangzhou', 'CN', 'CNY'], ['Hangzhou', 'CN', 'CNY'], ['Chongqing', 'CN', 'CNY'],
-  ["Xi'an", 'CN', 'CNY'], ['Shenzhen', 'CN', 'CNY'], ['Nanjing', 'CN', 'CNY'],
-  ['Tianjin', 'CN', 'CNY'], ['Wuhan', 'CN', 'CNY'], ['Kunming', 'CN', 'CNY'],
-  ['Hong Kong', 'HK', 'HKD'], ['Macau', 'MO', 'MOP'], ['Taipei', 'TW', 'TWD'],
-  ['Tokyo', 'JP', 'JPY'], ['Kyoto', 'JP', 'JPY'], ['Osaka', 'JP', 'JPY'],
-  ['Seoul', 'KR', 'KRW'], ['Busan', 'KR', 'KRW'], ['Bangkok', 'TH', 'THB'],
-  ['Chiang Mai', 'TH', 'THB'], ['Singapore', 'SG', 'SGD'], ['Kuala Lumpur', 'MY', 'MYR'],
-  ['Bali', 'ID', 'IDR'], ['Hanoi', 'VN', 'VND'], ['Ho Chi Minh City', 'VN', 'VND'],
-  ['Manila', 'PH', 'PHP'], ['Mumbai', 'IN', 'INR'], ['New Delhi', 'IN', 'INR'],
-  ['Dubai', 'AE', 'AED'], ['Istanbul', 'TR', 'TRY'], ['Sydney', 'AU', 'AUD'],
-  ['Melbourne', 'AU', 'AUD'], ['Auckland', 'NZ', 'NZD'],
-  ['London', 'GB', 'GBP'], ['Paris', 'FR', 'EUR'], ['Nice', 'FR', 'EUR'],
-  ['Rome', 'IT', 'EUR'], ['Florence', 'IT', 'EUR'], ['Barcelona', 'ES', 'EUR'],
-  ['Madrid', 'ES', 'EUR'], ['Amsterdam', 'NL', 'EUR'], ['Berlin', 'DE', 'EUR'],
-  ['Munich', 'DE', 'EUR'], ['Lisbon', 'PT', 'EUR'], ['Athens', 'GR', 'EUR'],
-  ['Zurich', 'CH', 'CHF'], ['Prague', 'CZ', 'CZK'], ['Vienna', 'AT', 'EUR'],
-  ['Reykjavik', 'IS', 'ISK'], ['Copenhagen', 'DK', 'DKK'], ['Stockholm', 'SE', 'SEK'],
-  ['Oslo', 'NO', 'NOK'], ['New York', 'US', 'USD'], ['Los Angeles', 'US', 'USD'],
-  ['San Francisco', 'US', 'USD'], ['Honolulu', 'US', 'USD'], ['Toronto', 'CA', 'CAD'],
-  ['Vancouver', 'CA', 'CAD'], ['Mexico City', 'MX', 'MXN'], ['Cancun', 'MX', 'MXN'],
-  ['Rio de Janeiro', 'BR', 'BRL'], ['Buenos Aires', 'AR', 'ARS'],
-  ['Cape Town', 'ZA', 'ZAR'], ['Marrakech', 'MA', 'MAD'], ['Cairo', 'EG', 'EGP'],
-  ['Sapporo', 'JP', 'JPY'], ['Fukuoka', 'JP', 'JPY'],
-  ['Jeju City', 'KR', 'KRW'], ['Phuket', 'TH', 'THB'], ['Siem Reap', 'KH', 'KHR'],
-  ['Phnom Penh', 'KH', 'KHR'], ['Luang Prabang', 'LA', 'LAK'], ['Kathmandu', 'NP', 'NPR'],
-  ['Pokhara', 'NP', 'NPR'], ['Colombo', 'LK', 'LKR'], ['Malé', 'MV', 'MVR'],
-  ['George Town', 'MY', 'MYR'], ['Yogyakarta', 'ID', 'IDR'],
-  ['Almaty', 'KZ', 'KZT'], ['Tashkent', 'UZ', 'UZS'], ['Samarkand', 'UZ', 'UZS'],
-  ['Jaipur', 'IN', 'INR'],
-  ['Kochi', 'IN', 'INR'], ['Tbilisi', 'GE', 'GEL'], ['Yerevan', 'AM', 'AMD'],
-  ['Baku', 'AZ', 'AZN'], ['Muscat', 'OM', 'OMR'], ['Doha', 'QA', 'QAR'],
-  ['Riyadh', 'SA', 'SAR'], ['Tel Aviv', 'IL', 'ILS'], ['Amman', 'JO', 'JOD'],
-  ['Jerusalem', 'IL', 'ILS'], ['Edinburgh', 'GB', 'GBP'], ['Manchester', 'GB', 'GBP'],
-  ['Dublin', 'IE', 'EUR'], ['Porto', 'PT', 'EUR'], ['Seville', 'ES', 'EUR'],
-  ['Valencia', 'ES', 'EUR'], ['Milan', 'IT', 'EUR'], ['Venice', 'IT', 'EUR'],
-  ['Naples', 'IT', 'EUR'], ['Brussels', 'BE', 'EUR'], ['Budapest', 'HU', 'HUF'],
-  ['Krakow', 'PL', 'PLN'], ['Warsaw', 'PL', 'PLN'], ['Dubrovnik', 'HR', 'EUR'],
-  ['Split', 'HR', 'EUR'], ['Tallinn', 'EE', 'EUR'], ['Helsinki', 'FI', 'EUR'],
-  ['Ljubljana', 'SI', 'EUR'], ['Sarajevo', 'BA', 'BAM'], ['Sofia', 'BG', 'BGN'],
-  ['Bucharest', 'RO', 'RON'], ['Belgrade', 'RS', 'RSD'],
-  ['Antalya', 'TR', 'TRY'], ['Tunis', 'TN', 'TND'], ['Nairobi', 'KE', 'KES'],
-  ['Zanzibar City', 'TZ', 'TZS'], ['Dar es Salaam', 'TZ', 'TZS'],
-  ['Accra', 'GH', 'GHS'], ['Lagos', 'NG', 'NGN'], ['Addis Ababa', 'ET', 'ETB'],
-  ['Casablanca', 'MA', 'MAD'], ['Fez', 'MA', 'MAD'], ['Johannesburg', 'ZA', 'ZAR'],
-  ['Dakar', 'SN', 'XOF'], ['Kigali', 'RW', 'RWF'], ['Alexandria', 'EG', 'EGP'],
-  ['Luxor', 'EG', 'EGP'], ['Windhoek', 'NA', 'NAD'], ['Lusaka', 'ZM', 'ZMW'],
-  ['San Diego', 'US', 'USD'], ['Chicago', 'US', 'USD'], ['Miami', 'US', 'USD'],
-  ['Seattle', 'US', 'USD'], ['Boston', 'US', 'USD'], ['Montreal', 'CA', 'CAD'],
-  ['Quebec City', 'CA', 'CAD'], ['Guadalajara', 'MX', 'MXN'], ['Oaxaca', 'MX', 'MXN'],
-  ['Cartagena', 'CO', 'COP'], ['Bogotá', 'CO', 'COP'], ['Lima', 'PE', 'PEN'],
-  ['Cusco', 'PE', 'PEN'], ['Santiago', 'CL', 'CLP'], ['Medellín', 'CO', 'COP'],
-  ['São Paulo', 'BR', 'BRL'], ['Mendoza', 'AR', 'ARS'], ['Montevideo', 'UY', 'UYU'],
-  ['Panama City', 'PA', 'USD'], ['San José', 'CR', 'CRC'], ['Havana', 'CU', 'CUP'],
-  ['Quito', 'EC', 'USD'], ['La Paz', 'BO', 'BOB'], ['San Juan', 'PR', 'USD'],
-  ['Salvador', 'BR', 'BRL'],
-  ['Perth', 'AU', 'AUD'], ['Brisbane', 'AU', 'AUD'], ['Queenstown', 'NZ', 'NZD'],
-  ['Wellington', 'NZ', 'NZD'], ['Suva', 'FJ', 'FJD'], ['Port Moresby', 'PG', 'PGK'],
-  ['Apia', 'WS', 'WST'], ['Papeete', 'PF', 'XPF']
-]
-
-const countryNames = computed(() => new Intl.DisplayNames([language.value], { type: 'region' }))
-const currencyNames = computed(() => new Intl.DisplayNames([language.value], { type: 'currency' }))
-const tripTemplates = [
-  { city: 'Tokyo', days: 5, budget: 100000, tag: 'first-timer' },
-  { city: 'Paris', days: 4, budget: 700, tag: 'first-timer' },
-  { city: 'New York', days: 4, budget: 1200, tag: 'first-timer' },
-  { city: 'Bangkok', days: 5, budget: 25000, tag: 'first-timer' },
-  { city: 'Rome', days: 4, budget: 700, tag: 'first-timer' },
-  { city: 'Cape Town', days: 5, budget: 18000, tag: 'first-timer' }
-]
-const travelers = [
-  { value: 'solo', label: 'solo', icon: 'user-o' },
-  { value: 'couple', label: 'couple', icon: 'like-o' },
-  { value: 'family', label: 'family', icon: 'friends-o' },
-  { value: 'friends', label: 'friends', icon: 'friends-o' }
-]
-const paceLabels = ['paceSlow', 'paceEasy', 'paceBalanced', 'paceActive', 'pacePacked']
-const paceLabel = computed(() => t(paceLabels[Number(formData.pace) - 1] || 'paceBalanced'))
-const selectedDestination = computed(() => destinations.find(([city]) => city === formData.city))
-const routePreview = computed(() => {
-  const template = tripTemplates.find(({ city }) => city === formData.city) || tripTemplates[0]
-  const city = formData.city || template.city
-  const destination = destinations.find(([name]) => name === city)
-  const duration = formData.days || template.days
-
-  return {
-    city: destination ? `${city}, ${countryNames.value.of(destination[1])}` : city,
-    duration: `${duration} ${t('days')}`
-  }
-})
-const plannedCities = computed(() => formData.cities.length ? formData.cities : formData.city ? [formData.city] : [])
-const isCustomDestination = computed(() => plannedCities.value.some((city) => !destinations.some(([name]) => name === city)))
-const destinationDisplay = computed(() => {
-  if (!plannedCities.value.length) return t('chooseCity')
-  return plannedCities.value.map((city) => {
-    const destination = destinations.find(([name]) => name === city)
-    return destination ? `${city}, ${countryNames.value.of(destination[1])}` : city
-  }).join(' → ')
-})
-const filteredDestinations = computed(() => {
-  const query = destinationSearch.value.trim().toLocaleLowerCase()
-  if (!query) return destinations
-  return destinations.filter(([city, country]) =>
-    `${city} ${countryNames.value.of(country)}`.toLocaleLowerCase().includes(query)
-  )
-})
-const showCustomDestination = computed(() => {
-  const query = destinationSearch.value.trim()
-  return query.length > 0 &&
-    !destinations.some(([city]) => city.toLocaleLowerCase() === query.toLocaleLowerCase()) &&
-    !formData.cities.includes(query)
-})
-const currencyOptions = [...new Set([
-  'USD', 'EUR', 'GBP', 'JPY', 'CNY', 'CAD', 'AUD', 'SGD', 'INR', 'MXN', 'BRL',
-  'XOF', 'RWF', 'NAD', 'ZMW', 'KZT', 'UZS', 'BAM', 'BGN', 'RON', 'RSD', 'CUP',
-  'BOB', 'PGK', 'WST',
-  ...destinations.map(([, , currency]) => currency)
-])]
-
-const addingCity = ref(false)
-
-const openCityPicker = (addToTrip = false) => {
-  destinationSearch.value = ''
-  addingCity.value = addToTrip
-  showCityPicker.value = true
-}
-
-const handleSubmit = () => {
-  const budget = Number(formData.budget)
-  const days = Number(formData.days)
-
-  if (!plannedCities.value.length) {
-    showToast(t('chooseDestinationFirst'))
-    return
-  }
-  if (!Number.isFinite(budget) || budget <= 0) {
-    showToast(t('enterBudget'))
-    return
-  }
-  if (!Number.isInteger(days) || days < 1 || days > 30) {
-    showToast(t('enterDays'))
-    return
-  }
-
-  const paceInstructions = [
-    'Plan 1 to 2 meaningful activities per day, with generous downtime.',
-    'Plan 2 to 3 activities per day and keep transitions unhurried.',
-    'Plan 3 to 4 activities per day, balancing highlights with breaks.',
-    'Plan 4 to 5 activities per day, grouping nearby places to limit travel.',
-    'Plan full days with several worthwhile stops, while keeping realistic meal and rest breaks.'
-  ][Number(formData.pace) - 1]
-  const promptSections = [
-    `${t('itineraryPrompt')}: Create a complete ${days}-day travel itinerary for ${destinationDisplay.value}.`,
-    plannedCities.value.length > 1 ? `Visit these cities in this order: ${plannedCities.value.join(' → ')}. The ${days} days are the total for the whole trip. Include realistic intercity transfers and travel time, allocate nights sensibly, and explain if this route is too rushed rather than cramming every stop.` : '',
-    `My total budget for the entire travel party is ${new Intl.NumberFormat(language.value, { style: 'currency', currency: formData.currency }).format(budget)}, excluding international flights. The group is ${formData.traveler}.`,
-    formData.traveler === 'family' ? 'The family size and children’s ages are not specified; do not assume them silently, and state when they materially affect recommendations or costs.' : '',
-    `Pace preference: ${paceInstructions}`,
-    formData.templateTag ? `Trip context: ${formData.templateTag}. Treat this as a first-time visit and prioritize orientation and essential highlights.` : '',
-    formData.mustInclude.trim() ? `Must include these traveler-requested places or experiences: ${formData.mustInclude.trim()}. Address each one; explain clearly if any cannot reasonably fit.` : '',
-    formData.avoid.trim() ? `Avoid these traveler preferences or experiences: ${formData.avoid.trim()}.` : '',
-    isCustomDestination.value ? 'The traveler entered this destination manually; ask for clarification if the city or country is ambiguous, and do not assume its local currency.' : '',
-    'Include a practical day-by-day schedule with morning, afternoon, and evening activities; realistic time estimates; transport between stops; approximate local costs and a total budget breakdown; a recommended area to stay; booking and entry requirements to verify; and useful local safety and cultural tips.',
-    `Reply in ${languagesByCode[language.value] || 'English'}. State assumptions, never invent live information, and cover every requested section.`
-  ].filter(Boolean)
-  const prompt = promptSections.join('\n\n')
-  const display = `${t('plan')}: ${days} ${t('days')} · ${plannedCities.value.join(' → ')}`
-
-  try {
-    sessionStorage.setItem('wayfarer-itinerary', JSON.stringify({ prompt, display }))
-    router.push({ name: 'chat', query: { plan: 'itinerary' } })
-  } catch {
-    router.push({ name: 'chat', query: { prompt, display } })
-  }
-}
-
-const selectCity = (city) => {
-  const destination = destinations.find(([name]) => name === city)
-  if (addingCity.value) {
-    if (formData.cities.includes(city) || formData.cities.length >= 6) return
-    formData.cities.push(city)
-    if (!formData.city) {
-      formData.city = city
-      if (destination) formData.currency = destination[2]
-    }
-  } else {
-    formData.city = city
-    formData.cities = [city]
-    if (destination) formData.currency = destination[2]
-  }
-  formData.templateTag = ''
-  addingCity.value = false
-  showCityPicker.value = false
-}
-
-const removeCity = (city) => {
-  formData.cities = formData.cities.filter((item) => item !== city)
-  formData.city = formData.cities[0] || ''
-  const destination = destinations.find(([name]) => name === formData.city)
-  if (destination) formData.currency = destination[2]
-  else if (formData.city) formData.currency = 'USD'
-  else formData.templateTag = ''
-}
-
-const applyTemplate = (template) => {
-  selectCity(template.city)
-  formData.days = template.days
-  formData.budget = template.budget
-  formData.traveler = 'solo'
-  formData.pace = 3
-  formData.mustInclude = ''
-  formData.avoid = ''
-  formData.templateTag = template.tag
-}
-
-const languagesByCode = {
-  en: 'English', es: 'Spanish', fr: 'French', zh: 'Chinese', ja: 'Japanese',
-  ar: 'Arabic', ru: 'Russian', pt: 'Portuguese'
-}
-
-const selectCustomDestination = () => {
-  const destination = destinationSearch.value.trim()
-  if (!destination) return
-  if (addingCity.value) {
-    if (formData.cities.includes(destination) || formData.cities.length >= 6) return
-    formData.cities.push(destination)
-    if (!formData.city) {
-      formData.city = destination
-      formData.currency = 'USD'
-    }
-  } else {
-    formData.city = destination
-    formData.cities = [destination]
-    formData.currency = 'USD'
-  }
-  formData.templateTag = ''
-  addingCity.value = false
-  showCityPicker.value = false
-}
-
-const selectedDestinationFor = (city) => destinations.find(([name]) => name === city)
-</script>
-
 <template>
   <main class="planner-page">
     <header class="topbar">
-      <a class="brand" href="/" aria-label="Wayfarer home" @click.prevent="router.push('/')">
+      <a class="brand" href="/" aria-label="Nairobi Budget home" @click.prevent="router.push('/')">
         <span class="brand-mark" aria-hidden="true">
-          <van-icon name="guide-o" />
+          <van-icon name="location-o" />
         </span>
-        <span>Wayfarer</span>
+        <span class="brand-copy">
+          <strong>Nairobi Budget</strong>
+          <small>Kenya</small>
+        </span>
       </a>
       <div class="header-actions">
-        <button class="assistant-link" type="button" @click="router.push('/chat')">
-          {{ t('yourGuide') }}
+        <button class="guide-link" type="button" @click="router.push('/chat')">
+          Ask our guide
           <van-icon name="arrow" />
         </button>
         <button
           class="theme-toggle"
           type="button"
-          :aria-label="isDarkMode ? t('themeLight') : t('themeDark')"
-          :title="isDarkMode ? t('themeLight') : t('themeDark')"
+          :aria-label="isDarkMode ? 'Switch to light appearance' : 'Switch to dark appearance'"
           @click="toggleTheme"
         >
           <svg
@@ -324,1512 +53,939 @@ const selectedDestinationFor = (city) => destinations.find(([name]) => name === 
     </header>
 
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="eyebrow-line"></span> {{ t('heroEyebrow') }}</div>
-        <h1 id="hero-title">{{ t('heroFirst') }}<br /><span>{{ t('heroSecond') }}</span></h1>
-        <p>{{ t('heroDescription') }}</p>
-      </div>
-      <aside class="hero-art" :aria-label="t('tripIdea')">
-        <div class="route-card">
-          <span class="route-card-label">{{ t('tripIdea') }}</span>
-          <strong>{{ routePreview.city }}</strong>
-          <div class="route-line" aria-hidden="true">
-            <span class="route-point route-point-start"></span>
-            <span class="route-point route-point-end"></span>
-          </div>
-          <small>{{ routePreview.duration }} · {{ t('firstTimer') }}</small>
+      <div class="eyebrow"><span class="eyebrow-line"></span> Nairobi · Kenya</div>
+      <h1 id="hero-title">Know what your<br /><span>Nairobi trip costs</span></h1>
+      <p>
+        Set your nights, your travel style and where you sleep. Wayfarer prices the whole trip in
+        Kenyan shillings — beds, meals, matatus, park fees and the buffer you will need.
+      </p>
+
+      <div class="estimate-card" aria-live="polite">
+        <div class="estimate-main">
+          <span class="estimate-label">Running total</span>
+          <strong>{{ formatKes(result.total) }}</strong>
+          <span class="estimate-usd">{{ formatUsd(result.total) }} at a reference rate</span>
         </div>
-      </aside>
+        <dl class="estimate-facts">
+          <div>
+            <dt>Per person</dt>
+            <dd>{{ formatKes(result.perPerson) }}</dd>
+          </div>
+          <div>
+            <dt>Per day</dt>
+            <dd>{{ formatKes(result.perDay) }}</dd>
+          </div>
+          <div>
+            <dt>Nights</dt>
+            <dd>{{ result.nights }}</dd>
+          </div>
+        </dl>
+      </div>
     </section>
 
-    <section class="planner-card" aria-labelledby="planner-title">
-      <div class="planner-heading">
+    <section class="brief-card" aria-labelledby="brief-title">
+      <div class="section-heading">
         <div>
-          <div class="section-kicker">{{ t('plannerKicker') }}</div>
-          <h2 id="planner-title">{{ t('plannerTitle') }}</h2>
+          <div class="section-kicker">Trip brief</div>
+          <h2 id="brief-title">Four questions, one budget</h2>
         </div>
       </div>
 
-      <button class="destination-field" type="button" @click="openCityPicker">
-        <span class="field-icon"><van-icon name="location-o" /></span>
-        <span class="field-copy">
-          <span class="field-label">{{ t('destination') }}</span>
-          <span class="field-value" :class="{ placeholder: !formData.city }">
-            {{ destinationDisplay }}
-          </span>
-        </span>
-        <van-icon name="arrow" class="field-arrow" />
-      </button>
-
-      <div v-if="formData.city" class="multi-city-controls">
-        <div v-if="plannedCities.length > 1" class="multi-city-list" :aria-label="t('multiCityHint')">
-          <span v-for="city in plannedCities" :key="city" class="multi-city-chip">
-            {{ city }}
-            <button type="button" :aria-label="`${t('removeCity')} ${city}`" @click.stop="removeCity(city)">
-              <van-icon name="cross" />
-            </button>
-          </span>
+      <div class="counter-row">
+        <div class="counter">
+          <span class="counter-label">Days in Nairobi</span>
+          <div class="counter-control">
+            <button type="button" aria-label="One day fewer" @click="step('days', -1)">−</button>
+            <output>{{ plan.days }}</output>
+            <button type="button" aria-label="One day more" @click="step('days', 1)">+</button>
+          </div>
         </div>
-        <button
-          v-if="plannedCities.length < 6"
-          class="add-city-button"
-          type="button"
-          @click="openCityPicker(true)"
-        >
-          <van-icon name="plus" /> {{ t('addAnotherCity') }}
-        </button>
-        <span v-else class="city-limit-note">{{ t('maxCities') }}</span>
-        <p>{{ t('multiCityHint') }}</p>
+        <div class="counter">
+          <span class="counter-label">Travellers</span>
+          <div class="counter-control">
+            <button type="button" aria-label="One traveller fewer" @click="step('travellers', -1)">−</button>
+            <output>{{ plan.travellers }}</output>
+            <button type="button" aria-label="One traveller more" @click="step('travellers', 1)">+</button>
+          </div>
+        </div>
       </div>
 
-      <div class="trip-fields">
-        <label class="trip-field">
-          <span class="field-icon field-icon-budget"><van-icon name="gold-coin-o" /></span>
-          <span class="field-copy">
-            <span class="field-label">{{ t('budget') }} <span class="field-unit">{{ formData.currency }}</span></span>
-            <span class="input-line">
-              <span class="currency">{{ new Intl.NumberFormat(language, { style: 'currency', currency: formData.currency }).formatToParts(0).find((part) => part.type === 'currency').value }}</span>
-              <input v-model="formData.budget" inputmode="numeric" type="number" min="1" :placeholder="t('budgetPlaceholder')" :aria-label="`${t('budget')} ${formData.currency}`" />
-            </span>
-          </span>
-        </label>
-        <span class="field-divider" aria-hidden="true"></span>
-        <label class="trip-field">
-          <span class="field-icon field-icon-days"><van-icon name="calendar-o" /></span>
-          <span class="field-copy">
-            <span class="field-label">{{ t('howLong') }}</span>
-            <span class="input-line">
-              <input v-model="formData.days" inputmode="numeric" type="number" min="1" max="30" :placeholder="t('days')" :aria-label="t('howLong')" />
-              <span class="field-unit">{{ t('days') }}</span>
-            </span>
-          </span>
-        </label>
-      </div>
-
-      <p class="group-budget-hint">{{ t('groupBudgetHint') }}</p>
-
-      <section class="pace-control" aria-labelledby="pace-label">
-        <div class="control-heading">
-          <span id="pace-label" class="field-label">{{ t('pace') }}</span>
-          <output class="pace-value">{{ paceLabel }}</output>
-        </div>
-        <input
-          v-model.number="formData.pace"
-          class="pace-slider"
-          type="range"
-          min="1"
-          max="5"
-          step="1"
-          :aria-label="t('pace')"
-          :aria-valuetext="paceLabel"
-        />
-        <div class="pace-endpoints" aria-hidden="true">
-          <span>{{ t('paceSlow') }}</span>
-          <span>{{ t('pacePacked') }}</span>
-        </div>
-      </section>
-
-      <fieldset class="traveler-selector">
-        <legend class="field-label">{{ t('travelers') }}</legend>
-        <div class="traveler-options">
+      <fieldset class="field-group">
+        <legend>Travel style</legend>
+        <div class="style-grid">
           <button
-            v-for="traveler in travelers"
-            :key="traveler.value"
+            v-for="style in STYLES"
+            :key="style.id"
             type="button"
-            class="traveler-option"
-            :class="{ selected: formData.traveler === traveler.value }"
-            :aria-pressed="formData.traveler === traveler.value"
-            @click="formData.traveler = traveler.value"
+            class="style-option"
+            :class="{ selected: plan.style === style.id }"
+            :aria-pressed="plan.style === style.id"
+            @click="plan.style = style.id"
           >
-            <van-icon :name="traveler.icon" />
-            <span>{{ t(traveler.label) }}</span>
+            <span class="style-name">{{ style.name }}</span>
+            <span class="style-tagline">{{ style.tagline }}</span>
+            <span class="style-price">{{ formatKes(nightlyRate(style.id)) }} {{ style.id === 'budget' ? 'per bed' : 'per room' }}</span>
           </button>
         </div>
       </fieldset>
 
-      <label class="currency-field">
-        <span>{{ t('customCurrency') }}</span>
-        <select v-model="formData.currency" :aria-label="t('customCurrency')">
-          <option v-for="currency in currencyOptions" :key="currency" :value="currency">
-            {{ currency }} — {{ currencyNames.of(currency) }}
-          </option>
-        </select>
-        <small>{{ t('currencyHint') }}</small>
-      </label>
+      <fieldset class="field-group">
+        <legend>Where you stay</legend>
+        <div class="area-grid">
+          <button
+            v-for="area in NEIGHBOURHOODS"
+            :key="area.id"
+            type="button"
+            class="area-option"
+            :class="{ selected: plan.area === area.id }"
+            :aria-pressed="plan.area === area.id"
+            @click="plan.area = area.id"
+          >
+            <span class="area-name">{{ area.name }}</span>
+            <span class="area-price">{{ formatKes(area.nightly[plan.style]) }}</span>
+          </button>
+        </div>
+        <p class="area-blurb">{{ selectedArea.blurb }}</p>
+      </fieldset>
 
-      <button class="plan-button" type="button" @click="handleSubmit">
-        <span>{{ t('plan') }}</span>
-        <span class="button-arrow"><van-icon name="arrow" /></span>
-      </button>
-      <button
-        class="specifics-toggle"
-        type="button"
-        :aria-expanded="specificsOpen"
-        @click="specificsOpen = !specificsOpen"
-      >
-        {{ t('moreSpecifics') }}
-      </button>
-      <div v-if="specificsOpen" class="specifics-fields">
-        <label class="specifics-field">
-          <span>{{ t('mustInclude') }}</span>
-          <textarea v-model="formData.mustInclude" rows="2" :placeholder="t('mustIncludePlaceholder')"></textarea>
-        </label>
-        <label class="specifics-field">
-          <span>{{ t('avoid') }}</span>
-          <textarea v-model="formData.avoid" rows="2" :placeholder="t('avoidPlaceholder')"></textarea>
-        </label>
-      </div>
-      <p class="privacy-note"><van-icon name="shield-o" /> {{ t('privacy') }}</p>
+      <fieldset class="field-group">
+        <legend>How you eat</legend>
+        <div class="slider-head">
+          <strong>{{ FOOD_STEPS[plan.food].label }}</strong>
+          <span>{{ FOOD_STEPS[plan.food].detail }}</span>
+        </div>
+        <input
+          v-model.number="plan.food"
+          class="range"
+          type="range"
+          min="0"
+          :max="FOOD_STEPS.length - 1"
+          step="1"
+          aria-label="Food style"
+        />
+        <div class="range-scale" aria-hidden="true">
+          <span>{{ FOOD_STEPS[0].label }}</span>
+          <span>{{ FOOD_STEPS[FOOD_STEPS.length - 1].label }}</span>
+        </div>
+      </fieldset>
+
+      <fieldset class="field-group">
+        <legend>How busy your days are</legend>
+        <div class="slider-head">
+          <strong>{{ INTENSITY_STEPS[plan.intensity].label }}</strong>
+          <span>{{ INTENSITY_STEPS[plan.intensity].detail }}</span>
+        </div>
+        <input
+          v-model.number="plan.intensity"
+          class="range"
+          type="range"
+          min="0"
+          :max="INTENSITY_STEPS.length - 1"
+          step="1"
+          aria-label="Activity pace"
+        />
+        <div class="range-scale" aria-hidden="true">
+          <span>{{ INTENSITY_STEPS[0].label }}</span>
+          <span>{{ INTENSITY_STEPS[INTENSITY_STEPS.length - 1].label }}</span>
+        </div>
+      </fieldset>
+
+      <fieldset class="field-group">
+        <legend>Shopping and gifts <span class="legend-note">per person</span></legend>
+        <div class="chip-row">
+          <button
+            v-for="option in SHOPPING_OPTIONS"
+            :key="option"
+            type="button"
+            class="chip"
+            :class="{ selected: plan.shopping === option }"
+            :aria-pressed="plan.shopping === option"
+            @click="plan.shopping = option"
+          >
+            {{ option ? formatKes(option) : 'None' }}
+          </button>
+        </div>
+      </fieldset>
+
+      <fieldset class="field-group">
+        <legend>Safety buffer</legend>
+        <div class="chip-row">
+          <button
+            v-for="option in BUFFER_OPTIONS"
+            :key="option"
+            type="button"
+            class="chip"
+            :class="{ selected: plan.buffer === option }"
+            :aria-pressed="plan.buffer === option"
+            @click="plan.buffer = option"
+          >
+            {{ option }}%
+          </button>
+        </div>
+        <p class="field-hint">Covers the late-night Bolt, the extra beer and the fare that rose while you were eating.</p>
+      </fieldset>
+
+      <fieldset class="field-group">
+        <legend>Add-ons</legend>
+        <button
+          v-for="extra in EXTRAS"
+          :key="extra.id"
+          type="button"
+          class="toggle-row"
+          role="switch"
+          :aria-checked="Boolean(plan[extra.id])"
+          @click="plan[extra.id] = plan[extra.id] ? 0 : 1"
+        >
+          <span class="toggle-copy">
+            <strong>{{ extra.label }}</strong>
+            <small>{{ extra.detail }}</small>
+          </span>
+          <span class="toggle-price">{{ extra.price }}</span>
+          <span class="toggle-switch" :class="{ on: plan[extra.id] }" aria-hidden="true">
+            <span></span>
+          </span>
+        </button>
+      </fieldset>
     </section>
 
-    <section class="destinations-section" aria-labelledby="destinations-title">
+    <section class="templates" aria-labelledby="templates-title">
       <div class="section-heading">
         <div>
-          <div class="section-kicker">{{ t('inspiration') }}</div>
-          <h2 id="destinations-title">{{ t('popular') }}</h2>
+          <div class="section-kicker">Shortcuts</div>
+          <h2 id="templates-title">Start from a familiar trip</h2>
         </div>
-        <button class="text-link" type="button" @click="openCityPicker">
-          {{ t('allPlaces') }} <van-icon name="arrow" />
-        </button>
       </div>
-      <div class="destination-list">
+      <div class="chip-row">
         <button
-          v-for="template in tripTemplates"
-          :key="template.city"
+          v-for="template in TRIP_TEMPLATES"
+          :key="template.id"
           type="button"
-          class="destination-chip"
-          :class="{ selected: formData.city === template.city && formData.templateTag === template.tag }"
+          class="chip template-chip"
           @click="applyTemplate(template)"
         >
-          <span class="template-copy">
-            <strong>{{ template.city }}, {{ countryNames.of(selectedDestinationFor(template.city)[1]) }}</strong>
-            <small>{{ template.days }} {{ t('days') }} · {{ t('firstTimer') }}</small>
-          </span>
-          <van-icon v-if="formData.city === template.city && formData.templateTag === template.tag" name="success" />
+          {{ template.label }}
+          <small>{{ template.days }} days · {{ styleName(template.style) }}</small>
         </button>
       </div>
     </section>
 
-    <section class="guide-banner" :aria-label="t('yourGuide')">
-      <div class="guide-icon"><van-icon name="chat-o" /></div>
-      <div class="guide-copy">
-        <strong>{{ t('assistantTitle') }}</strong>
-        <span>{{ t('assistantDescription') }}</span>
+    <div class="sticky-cta">
+      <div class="cta-copy">
+        <small>{{ plan.days }} days · {{ plan.travellers }} {{ plan.travellers === 1 ? 'traveller' : 'travellers' }}</small>
+        <strong>{{ formatKes(result.total) }}</strong>
       </div>
-      <button type="button" :aria-label="t('yourGuide')" @click="router.push('/chat')">
+      <button class="cta-button" type="button" @click="goToBudget">
+        See the full budget
         <van-icon name="arrow" />
       </button>
-    </section>
+    </div>
 
-    <van-popup
-      v-model:show="showCityPicker"
-      class="destination-popup"
-      round
-      position="bottom"
-      safe-area-inset-bottom
-      :style="{ height: '78%' }"
-    >
-      <section class="destination-picker">
-        <header class="destination-picker-header">
-          <h2>{{ addingCity ? t('addAnotherCity') : t('chooseDestination') }}</h2>
-          <button type="button" :aria-label="t('back')" @click="showCityPicker = false">
-            <van-icon name="cross" />
-          </button>
-        </header>
-        <label class="destination-search">
-          <van-icon name="search" />
-          <input v-model="destinationSearch" type="search" :placeholder="t('citySearchPlaceholder')" />
-          <button v-if="destinationSearch" type="button" :aria-label="t('back')" @click="destinationSearch = ''">
-            <van-icon name="clear" />
-          </button>
-        </label>
-        <div class="destination-results">
-          <button
-            v-for="([city, country], index) in filteredDestinations"
-            :key="`${city}-${country}-${index}`"
-            class="destination-result"
-            type="button"
-            :disabled="addingCity && formData.cities.includes(city)"
-            @click="selectCity(city)"
-          >
-            <span class="result-pin"><van-icon name="location-o" /></span>
-            <span class="result-name">{{ city }}<small>{{ countryNames.of(country) }}</small></span>
-            <van-icon v-if="formData.cities.includes(city)" class="result-check" name="success" />
-          </button>
-          <p v-if="!filteredDestinations.length" class="destination-empty">{{ t('noCityMatches') }}</p>
-          <button
-            v-if="showCustomDestination"
-            class="custom-destination-option"
-            type="button"
-            @click="selectCustomDestination"
-          >
-            <van-icon name="add-o" />
-            <span>{{ t('useCustomDestination') }}: “{{ destinationSearch.trim() }}”</span>
-          </button>
-        </div>
-      </section>
-    </van-popup>
+    <p class="price-note">{{ PRICE_NOTE }}</p>
   </main>
 </template>
+
+<script setup>
+import { computed, reactive, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import {
+  AIRPORT_TRANSFER,
+  BUFFER_OPTIONS,
+  DAY_CAR_HIRE,
+  FOOD_STEPS,
+  GAME_DRIVE_VEHICLE,
+  INTENSITY_STEPS,
+  NAIVASHA_BOAT,
+  NEIGHBOURHOODS,
+  PARK_ENTRY,
+  PRICE_NOTE,
+  SHOPPING_OPTIONS,
+  STYLES,
+  TRIP_TEMPLATES,
+} from '../data/nairobi'
+import {
+  DEFAULT_PLAN,
+  buildBudget,
+  formatKes,
+  formatUsd,
+  normalisePlan,
+  planToQuery,
+} from '../utils/budget'
+import { setTheme, theme } from '../i18n'
+
+const router = useRouter()
+
+const storedTheme = typeof localStorage !== 'undefined' ? localStorage.getItem('nairobi-plan') : null
+let initial = DEFAULT_PLAN
+try {
+  if (storedTheme) initial = normalisePlan(JSON.parse(storedTheme))
+} catch {
+  initial = DEFAULT_PLAN
+}
+
+const plan = reactive({ ...initial })
+const result = computed(() => buildBudget(plan))
+const selectedArea = computed(() => NEIGHBOURHOODS.find((item) => item.id === plan.area) || NEIGHBOURHOODS[0])
+
+const EXTRAS = computed(() => {
+  const transfer = AIRPORT_TRANSFER[plan.style]
+  const airport = (transfer.basis === 'person' ? transfer.amount * plan.travellers : transfer.amount) * 2
+
+  return [
+    {
+      id: 'airport',
+      label: 'Airport transfers',
+      detail: 'Return JKIA transfer for the whole party',
+      price: formatKes(airport),
+    },
+    {
+      id: 'park',
+      label: 'Nairobi National Park day',
+      detail: 'Park entry plus a game-drive vehicle',
+      price: formatKes(PARK_ENTRY * plan.travellers + GAME_DRIVE_VEHICLE),
+    },
+    {
+      id: 'naivasha',
+      label: 'Naivasha day trip',
+      detail: 'Car with driver, boat ride, full day out',
+      price: formatKes(DAY_CAR_HIRE + NAIVASHA_BOAT * plan.travellers),
+    },
+  ]
+})
+
+const isDarkMode = computed(
+  () => theme.value === 'dark' ||
+    (theme.value === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+)
+
+const toggleTheme = () => setTheme(isDarkMode.value ? 'light' : 'dark')
+const styleName = (id) => STYLES.find((item) => item.id === id)?.name || id
+const nightlyRate = (styleId) => selectedArea.value.nightly[styleId]
+
+const step = (field, delta) => {
+  const limits = field === 'days' ? [1, 30] : [1, 12]
+  plan[field] = Math.min(Math.max(plan[field] + delta, limits[0]), limits[1])
+}
+
+const applyTemplate = (template) => {
+  Object.assign(plan, {
+    days: template.days,
+    travellers: template.travellers,
+    style: template.style,
+    area: template.area,
+  })
+}
+
+const goToBudget = () => {
+  router.push({ name: 'budget', query: planToQuery(normalisePlan(plan)) })
+}
+
+watch(plan, (value) => {
+  try {
+    localStorage.setItem('nairobi-plan', JSON.stringify(value))
+  } catch {
+    // Storage may be unavailable in private mode; the plan still works in memory.
+  }
+}, { deep: true })
+</script>
 
 <style scoped>
 .planner-page {
   min-height: 100vh;
-}
-
-.topbar,
-.planner-heading,
-.section-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.brand,
-.assistant-link,
-.theme-toggle,
-.eyebrow,
-.destination-field,
-.trip-field,
-.input-line,
-.text-link,
-.multi-city-list,
-.multi-city-chip,
-.add-city-button,
-.destination-picker-header,
-.destination-search,
-.destination-result,
-.custom-destination-option {
-  display: flex;
-  align-items: center;
-}
-
-.brand {
-  text-decoration: none;
-}
-
-.brand-mark,
-.field-icon,
-.button-arrow,
-.guide-icon,
-.guide-banner > button,
-.destination-picker-header button,
-.destination-search button,
-.result-pin {
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-}
-
-.hero {
-  position: relative;
-}
-
-.hero-copy {
-  position: relative;
-  z-index: 2;
-}
-
-.hero-art {
-  position: absolute;
-}
-
-.route-card {
-  position: absolute;
-}
-
-.route-line {
-  position: relative;
-  height: 1px;
-}
-
-.route-line::after {
-  content: "";
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  width: 100%;
-  height: 1px;
-}
-
-.route-point {
-  position: absolute;
-  z-index: 1;
-  inset-block-start: -4px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-.route-point-start {
-  inset-inline-start: -2px;
-}
-
-.route-point-end {
-  inset-inline-end: -2px;
-}
-
-.destination-field {
-  width: 100%;
-}
-
-.field-copy,
-.guide-copy {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  flex-direction: column;
-}
-
-.field-icon {
-  width: 40px;
-  height: 40px;
-}
-
-.trip-fields {
-  display: flex;
-  align-items: center;
-}
-
-.trip-field {
-  min-width: 0;
-  flex: 1;
-}
-
-.field-divider {
-  width: 1px;
-  height: 40px;
-  flex: 0 0 auto;
-}
-
-.input-line {
-  min-width: 0;
-}
-
-.plan-button {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.button-arrow {
-  width: 32px;
-  height: 32px;
-}
-
-.specifics-fields,
-.specifics-field,
-.currency-field,
-.destination-list,
-.traveler-options {
-  display: grid;
-}
-
-.specifics-field textarea {
-  width: 100%;
-}
-
-.privacy-note {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.destination-chip,
-.guide-banner {
-  display: flex;
-  align-items: center;
-}
-
-.guide-copy {
-  gap: 4px;
-}
-
-.guide-banner > button {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  flex: 0 0 auto;
-  place-items: center;
-}
-
-.pace-slider {
-  display: block;
-  width: 100%;
-  height: 24px;
-}
-
-.control-heading,
-.pace-endpoints {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.traveler-selector {
-  min-width: 0;
-}
-
-.traveler-options {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-.traveler-option {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-}
-
-.destination-picker {
-  display: flex;
-  height: 100%;
-  flex-direction: column;
-}
-
-.destination-picker-header {
-  justify-content: space-between;
-}
-
-.destination-results {
-  flex: 1;
-  overflow: auto;
-}
-
-.destination-result {
-  width: 100%;
-  text-align: start;
-}
-
-.result-pin {
-  width: 40px;
-  height: 40px;
-}
-
-.result-name {
-  display: grid;
-  min-width: 0;
-  flex: 1;
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.route-card-label,
-.route-card strong,
-.route-card small {
-  display: block;
-}
-
-.destination-list {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.destination-chip {
-  width: 100%;
-  text-align: start;
-}
-
-.template-copy {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.template-copy strong,
-.template-copy small {
-  display: block;
-}
-
-.destination-chip > .van-icon,
-.result-check {
-  margin-inline-start: auto;
-}
-
-.field-value {
-  display: block;
-}
-
-.input-line input {
-  width: 100%;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  font: inherit;
-}
-
-.input-line input[type="number"] {
-  appearance: textfield;
-}
-
-.input-line input::-webkit-inner-spin-button,
-.input-line input::-webkit-outer-spin-button {
-  margin: 0;
-  appearance: none;
-}
-
-.currency-field select {
-  min-width: 80px;
-}
-
-.specifics-field textarea {
-  resize: vertical;
-  line-height: 1.5;
-}
-
-.destination-picker-header h2 {
-  margin: 0;
-}
-
-.destination-search {
-  width: 100%;
-}
-
-.destination-search input {
-  width: 100%;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  font: inherit;
-}
-
-.destination-search input::placeholder,
-.input-line input::placeholder,
-.specifics-field textarea::placeholder {
-  opacity: 1;
-}
-
-.destination-search button,
-.destination-picker-header button {
-  border: 0;
-  background: transparent;
-}
-
-.destination-result,
-.custom-destination-option {
-  min-width: 0;
-  border: 0;
-  border-bottom: 1px solid var(--page-line);
-  background: transparent;
-  text-align: start;
-}
-
-.destination-result:disabled {
-  opacity: 0.55;
-}
-
-.destination-empty {
-  text-align: center;
-}
-
-.custom-destination-option {
-  color: var(--page-accent);
-}
-
-.destination-result :deep(.van-icon),
-.custom-destination-option :deep(.van-icon) {
-  flex: 0 0 auto;
-}
-
-.pace-slider,
-.pace-endpoints {
-  direction: inherit;
-}
-
-.planner-page {
-  --page-canvas: var(--color-canvas);
-  --page-surface: var(--color-card);
-  --page-subtle: #f7f8f6;
-  --page-line: var(--van-border-color, #dfe3df);
-  --page-ink: var(--color-ink);
-  --page-muted: var(--color-muted);
-  --page-quiet: #818982;
-  --page-accent: var(--color-green);
-  --page-accent-tint: #e9efea;
-  --page-button: var(--color-green);
-  --page-button-text: #fff;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 24px 104px;
-  background: var(--page-canvas);
-  color: var(--page-ink);
-}
-
-:global(:root[data-theme="dark"] .planner-page) {
-  --page-subtle: #292d2a;
-  --page-quiet: var(--color-muted);
-  --page-accent-tint: #2b342e;
-  --page-button: #e7eae7;
-  --page-button-text: #191c1a;
+  padding: 0 20px 200px;
 }
 
 .topbar {
-  height: 72px;
-  gap: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 0 6px;
 }
 
 .brand {
-  gap: 8px;
-  color: var(--page-ink);
-  font-size: 18px;
-  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
 }
 
 .brand-mark {
-  color: var(--page-accent);
-  font-size: 22px;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--color-green);
+  color: #f6f8f5;
+  font-size: 19px;
+}
+
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-copy strong {
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+
+.brand-copy small {
+  color: var(--color-muted);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .header-actions {
+  display: flex;
+  align-items: center;
   gap: 8px;
 }
 
-.assistant-link,
-.theme-toggle {
-  min-height: 40px;
-  justify-content: center;
-  gap: 8px;
-  border: 1px solid var(--page-line);
-  border-radius: 10px;
-  color: var(--page-ink);
+.guide-link {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-green);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
 }
 
-.assistant-link {
-  padding: 0 14px;
-  background: var(--page-surface);
-}
-
 .theme-toggle {
-  width: 40px;
-  min-width: 40px;
-  border-radius: 12px;
-  padding: 0;
-  background: transparent;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgba(37, 42, 38, 0.12);
+  border-radius: 50%;
+  background: var(--color-card);
+  color: var(--color-ink);
+  cursor: pointer;
 }
 
 .theme-icon {
-  display: block;
   width: 18px;
   height: 18px;
 }
 
 .hero {
-  min-height: 360px;
-  overflow: hidden;
-  border: 1px solid var(--page-line);
-  border-radius: 20px;
-  background: var(--page-accent-tint);
-  color: var(--page-ink);
-}
-
-.hero-copy {
-  max-width: 560px;
+  padding: 18px 0 22px;
 }
 
 .eyebrow {
+  display: flex;
+  align-items: center;
   gap: 8px;
-  color: var(--page-muted);
-  font-size: 12px;
-  font-weight: 500;
+  color: var(--color-green);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
 .eyebrow-line {
-  width: 20px;
+  width: 22px;
   height: 1px;
   background: currentColor;
 }
 
 .hero h1 {
-  margin: 18px 0 14px;
-  font-size: clamp(36px, 5vw, 58px);
-  font-weight: 600;
-  letter-spacing: -0.055em;
+  margin: 12px 0 10px;
+  font-size: clamp(30px, 8vw, 42px);
+  font-weight: 650;
+  letter-spacing: -0.035em;
   line-height: 1.05;
 }
 
 .hero h1 span {
-  color: var(--page-accent);
+  color: var(--color-green);
 }
 
-.hero-copy > p {
-  max-width: 460px;
+.hero > p {
+  max-width: 46ch;
   margin: 0;
-  color: var(--page-muted);
-  font-size: 16px;
-  line-height: 1.65;
+  color: var(--color-muted);
+  font-size: 14.5px;
 }
 
-.hero-art {
-  z-index: 1;
+.estimate-card {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+  padding: 20px;
+  border-radius: 20px;
+  background: linear-gradient(150deg, var(--color-green) 0%, #17382b 100%);
+  box-shadow: var(--shadow-card);
+  color: #f4f7f3;
 }
 
-.route-card {
-  inset: 0;
+.estimate-main {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 24px;
-  border: 1px solid var(--page-line);
-  border-radius: 16px;
-  background: var(--page-surface);
-  box-shadow: var(--shadow-card);
-  color: var(--page-ink);
-}
-
-.route-card-label {
-  color: var(--page-muted);
-  font-size: 11px;
-  font-weight: 500;
-}
-
-.route-card strong {
-  overflow-wrap: anywhere;
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-.route-card small {
-  color: var(--page-muted);
-  font-size: 12px;
-}
-
-.route-line {
-  width: 100%;
-  margin: 6px 0;
-  background: var(--page-line);
-}
-
-.route-line::after {
-  background: var(--page-accent);
-}
-
-.route-point {
-  background: var(--page-accent);
-  box-shadow: 0 0 0 3px var(--page-surface);
-}
-
-.route-point-end {
-  background: var(--page-surface);
-  outline: 1px solid var(--page-accent);
-}
-
-.planner-card {
-  margin-top: 32px;
-  padding: 32px;
-  border: 1px solid var(--page-line);
-  border-radius: 20px;
-  background: var(--page-surface);
-  box-shadow: var(--shadow-card);
-}
-
-.planner-heading {
-  margin-bottom: 24px;
-}
-
-.section-kicker {
-  margin-bottom: 4px;
-  color: var(--page-muted);
-  font-size: 11px;
-  font-weight: 500;
-}
-
-.planner-heading h2,
-.section-heading h2 {
-  margin: 0;
-  color: var(--page-ink);
-  font-size: 24px;
-  font-weight: 600;
-}
-
-.destination-field {
-  min-height: 72px;
-  gap: 12px;
-  padding: 12px 16px;
-  border: 1px solid var(--page-line);
-  border-radius: 14px;
-  background: var(--page-subtle);
-  color: var(--page-ink);
-  text-align: start;
-  cursor: pointer;
-}
-
-.field-icon {
-  border-radius: 12px;
-  background: var(--page-accent-tint);
-  color: var(--page-accent);
-  font-size: 18px;
-}
-
-.field-copy {
   gap: 2px;
 }
 
-.field-label {
-  color: var(--page-muted);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.field-unit {
-  margin-inline-start: 4px;
-  color: var(--page-quiet);
+.estimate-label {
   font-size: 11px;
-  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.72;
 }
 
-.field-value {
-  color: var(--page-ink);
-  font-size: 15px;
+.estimate-main strong {
+  font-size: clamp(28px, 9vw, 36px);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.estimate-usd {
+  font-size: 12.5px;
+  opacity: 0.72;
+}
+
+.estimate-facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(244, 247, 243, 0.18);
+}
+
+.estimate-facts dt {
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.66;
+}
+
+.estimate-facts dd {
+  margin: 2px 0 0;
+  font-size: 14px;
   font-weight: 600;
 }
 
-.field-value.placeholder {
-  color: var(--page-quiet);
-  font-weight: 450;
+.brief-card {
+  padding: 20px;
+  border-radius: 22px;
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
 }
 
-.field-arrow,
-.assistant-link .van-icon,
-.text-link .van-icon {
-  color: var(--page-muted);
+.section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
 }
 
-.multi-city-controls {
-  margin-top: 12px;
+.section-kicker {
+  color: var(--color-green);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
-.multi-city-list {
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 10px;
+.section-heading h2 {
+  margin: 4px 0 0;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
-.multi-city-chip {
-  gap: 6px;
-  padding: 6px 10px;
-  border: 1px solid var(--page-line);
-  border-radius: 999px;
-  background: var(--page-subtle);
-  color: var(--page-ink);
-  font-size: 12px;
-}
-
-.multi-city-chip button {
+.counter-row {
   display: grid;
-  width: 22px;
-  height: 22px;
-  place-items: center;
-  border: 0;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.counter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid rgba(37, 42, 38, 0.1);
+  border-radius: 16px;
+}
+
+.counter-label {
+  color: var(--color-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.counter-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.counter-control button {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(37, 42, 38, 0.14);
   border-radius: 50%;
   background: transparent;
-  color: var(--page-muted);
+  color: var(--color-ink);
+  font-size: 18px;
+  line-height: 1;
   cursor: pointer;
 }
 
-.add-city-button {
-  gap: 6px;
-  padding: 4px 0;
-  border: 0;
-  background: transparent;
-  color: var(--page-accent);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
+.counter-control output {
+  font-size: 20px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
 }
 
-.multi-city-controls p,
-.city-limit-note {
-  margin: 4px 0 0;
-  color: var(--page-quiet);
-  font-size: 12px;
-}
-
-.trip-fields {
-  gap: 18px;
-  margin-top: 20px;
-  padding: 16px;
-  border: 1px solid var(--page-line);
-  border-radius: 16px;
-  background: var(--page-subtle);
-}
-
-.trip-field {
-  gap: 12px;
-}
-
-.field-icon-budget,
-.field-icon-days {
-  color: var(--page-accent);
-}
-
-.field-divider {
-  background: var(--page-line);
-}
-
-.input-line {
-  gap: 6px;
-  color: var(--page-ink);
-}
-
-.input-line input {
-  color: var(--page-ink);
-  font-size: 17px;
-  font-weight: 600;
-}
-
-.input-line input::placeholder {
-  color: var(--page-quiet);
-}
-
-.currency {
-  color: var(--page-ink);
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.group-budget-hint {
-  margin: 8px 0 22px;
-  color: var(--page-quiet);
-  font-size: 12px;
-}
-
-.pace-control {
-  margin-bottom: 22px;
-  padding: 16px;
-  border: 1px solid var(--page-line);
-  border-radius: 14px;
-  background: var(--page-subtle);
-}
-
-.control-heading {
-  gap: 12px;
-}
-
-.pace-value {
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: var(--page-accent-tint);
-  color: var(--page-accent);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.pace-slider {
-  margin: 10px 0 2px;
-  accent-color: var(--page-accent);
-}
-
-.pace-endpoints {
-  color: var(--page-quiet);
-  font-size: 11px;
-}
-
-.traveler-selector {
-  margin: 0;
+.field-group {
+  margin: 22px 0 0;
   padding: 0;
   border: 0;
 }
 
-.traveler-selector legend {
+.field-group legend {
   margin-bottom: 10px;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
 }
 
-.traveler-options {
+.legend-note {
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.style-grid {
+  display: grid;
   gap: 8px;
 }
 
-.traveler-option {
-  justify-content: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 6px 8px;
-  border: 1px solid var(--page-line);
-  border-radius: 12px;
-  background: var(--page-surface);
-  color: var(--page-muted);
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.traveler-option.selected {
-  border-color: var(--page-accent);
-  background: var(--page-accent-tint);
-  color: var(--page-accent);
-}
-
-.currency-field {
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 8px 12px;
-  margin-top: 20px;
-  color: var(--page-ink);
-  font-size: 13px;
-}
-
-.currency-field select {
-  width: 100%;
-  min-width: 0;
-  min-height: 38px;
-  padding: 0 10px;
-  border: 1px solid var(--page-line);
-  border-radius: 9px;
-  background: var(--page-surface);
-  color: var(--page-ink);
-}
-
-.currency-field small {
-  grid-column: 1 / -1;
-  color: var(--page-quiet);
-}
-
-.plan-button {
-  min-height: 56px;
-  margin-top: 24px;
-  padding: 8px 12px 8px 20px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--page-button);
-  color: var(--page-button-text);
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.button-arrow {
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.18);
-  font-size: 16px;
-}
-
-.specifics-toggle {
-  display: block;
-  width: 100%;
-  padding: 14px 8px 8px;
-  border: 0;
+.style-option {
+  display: grid;
+  gap: 2px;
+  padding: 14px 16px;
+  border: 1px solid rgba(37, 42, 38, 0.12);
+  border-radius: 16px;
   background: transparent;
-  color: var(--page-accent);
-  font-size: 13px;
-  font-weight: 600;
+  color: inherit;
+  font: inherit;
+  text-align: start;
   cursor: pointer;
 }
 
-.specifics-fields {
-  gap: 12px;
-  margin-top: 12px;
+.style-option.selected {
+  border-color: var(--color-green);
+  background: rgba(43, 96, 72, 0.06);
 }
 
-.specifics-field {
-  gap: 6px;
-  color: var(--page-muted);
+.style-name {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.style-tagline {
+  color: var(--color-muted);
+  font-size: 12.5px;
+}
+
+.style-price {
+  margin-top: 4px;
+  color: var(--color-green);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
-.specifics-field textarea {
-  min-height: 68px;
+.area-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+}
+
+.area-option {
+  display: grid;
+  gap: 2px;
   padding: 10px 12px;
-  border: 1px solid var(--page-line);
-  border-radius: 10px;
-  background: var(--page-subtle);
-  color: var(--page-ink);
+  border: 1px solid rgba(37, 42, 38, 0.12);
+  border-radius: 14px;
+  background: transparent;
+  color: inherit;
   font: inherit;
+  text-align: start;
+  cursor: pointer;
 }
 
-.specifics-field textarea::placeholder {
-  color: var(--page-quiet);
+.area-option.selected {
+  border-color: var(--color-green);
+  background: rgba(43, 96, 72, 0.06);
 }
 
-.privacy-note {
-  gap: 6px;
-  margin: 16px 0 0;
-  color: var(--page-quiet);
+.area-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.area-price {
+  color: var(--color-muted);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.area-blurb {
+  margin: 10px 0 0;
+  color: var(--color-muted);
+  font-size: 12.5px;
+}
+
+.slider-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.slider-head strong {
+  font-size: 14.5px;
+}
+
+.slider-head span {
+  color: var(--color-muted);
+  font-size: 12px;
+  text-align: end;
+}
+
+.range {
+  width: 100%;
+  height: 34px;
+  margin: 0;
+  accent-color: var(--color-green);
+  background: transparent;
+  cursor: pointer;
+}
+
+.range-scale {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-muted);
   font-size: 11px;
 }
 
-.destinations-section {
-  margin-top: 36px;
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.section-heading {
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
-.text-link {
-  gap: 6px;
-  padding: 8px 0;
-  border: 0;
+.chip {
+  padding: 9px 14px;
+  border: 1px solid rgba(37, 42, 38, 0.14);
+  border-radius: 999px;
   background: transparent;
-  color: var(--page-accent);
+  color: inherit;
+  font: inherit;
   font-size: 13px;
   font-weight: 600;
+  cursor: pointer;
+}
+
+.chip.selected {
+  border-color: var(--color-green);
+  background: var(--color-green);
+  color: #f6f8f5;
+}
+
+.field-hint {
+  margin: 10px 0 0;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 0;
+  border: 0;
+  border-top: 1px solid rgba(37, 42, 38, 0.08);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.toggle-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.toggle-copy strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.toggle-copy small {
+  color: var(--color-muted);
+  font-size: 11.5px;
+}
+
+.toggle-price {
+  color: var(--color-muted);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.toggle-switch {
+  display: flex;
+  align-items: center;
+  width: 40px;
+  height: 23px;
+  flex: 0 0 auto;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(37, 42, 38, 0.18);
+}
+
+.toggle-switch span {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 180ms ease;
+}
+
+.toggle-switch.on {
+  background: var(--color-green);
+}
+
+.toggle-switch.on span {
+  transform: translateX(17px);
+}
+
+.templates {
+  margin-top: 26px;
+}
+
+.template-chip {
+  display: grid;
+  gap: 2px;
+  padding: 11px 16px;
+  border-radius: 16px;
+  text-align: start;
+}
+
+.template-chip small {
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.sticky-cta {
+  position: fixed;
+  z-index: 18;
+  inset-inline: 0;
+  bottom: calc(64px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  border-top: 1px solid rgba(37, 42, 38, 0.1);
+  background: var(--color-card);
+}
+
+.cta-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.cta-copy small {
+  color: var(--color-muted);
+  font-size: 11.5px;
+}
+
+.cta-copy strong {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.cta-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 13px 18px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--color-green);
+  color: #f6f8f5;
+  font-size: 14px;
+  font-weight: 650;
   white-space: nowrap;
   cursor: pointer;
 }
 
-.destination-list {
-  gap: 12px;
+.price-note {
+  margin: 26px 0 0;
+  color: var(--color-muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+  text-align: center;
 }
 
-.destination-chip {
-  min-height: 84px;
-  gap: 12px;
-  padding: 14px 16px;
-  border: 1px solid var(--page-line);
-  border-radius: 14px;
-  background: var(--page-surface);
-  color: var(--page-ink);
-  cursor: pointer;
-  transition: border-color 160ms ease, background-color 160ms ease;
+:root[data-theme="dark"] .counter,
+:root[data-theme="dark"] .style-option,
+:root[data-theme="dark"] .area-option,
+:root[data-theme="dark"] .chip {
+  border-color: rgba(231, 234, 231, 0.16);
 }
 
-.destination-chip.selected {
-  border-color: var(--page-accent);
-  background: var(--page-accent-tint);
+:root[data-theme="dark"] .style-option.selected,
+:root[data-theme="dark"] .area-option.selected {
+  background: rgba(163, 200, 173, 0.1);
 }
 
-.template-copy {
-  gap: 4px;
+:root[data-theme="dark"] .theme-toggle {
+  border-color: rgba(231, 234, 231, 0.16);
 }
 
-.template-copy strong {
-  overflow-wrap: anywhere;
-  color: var(--page-ink);
-  font-size: 14px;
-  font-weight: 600;
+:root[data-theme="dark"] .toggle-row,
+:root[data-theme="dark"] .sticky-cta {
+  border-color: rgba(231, 234, 231, 0.12);
 }
 
-.template-copy small {
-  color: var(--page-muted);
-  font-size: 12px;
-}
-
-.destination-chip > .van-icon {
-  color: var(--page-accent);
-}
-
-.guide-banner {
-  gap: 14px;
-  margin-top: 32px;
-  padding: 18px;
-  border: 1px solid var(--page-line);
-  border-radius: 16px;
-  background: var(--page-subtle);
-}
-
-.guide-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: var(--page-accent-tint);
-  color: var(--page-accent);
-  font-size: 18px;
-}
-
-.guide-copy {
-  gap: 3px;
-}
-
-.guide-copy strong {
-  color: var(--page-ink);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.guide-copy span {
-  color: var(--page-muted);
-  font-size: 12px;
-}
-
-.guide-banner > button {
-  border: 0;
-  border-radius: 50%;
-  background: var(--page-surface);
-  color: var(--page-accent);
-  cursor: pointer;
-}
-
-:deep(.destination-popup) {
-  --page-line: var(--van-border-color, #dfe3df);
-  --page-ink: var(--color-ink);
-  --page-muted: var(--color-muted);
-  --page-quiet: #818982;
-  --page-accent: var(--color-green);
-  --page-accent-tint: #e9efea;
-  padding: 24px;
-  background: var(--color-card);
-  color: var(--color-ink);
-}
-
-:global(:root[data-theme="dark"] .destination-popup) {
-  --page-quiet: var(--color-muted);
-  --page-accent-tint: #2b342e;
-}
-
-.destination-picker-header {
-  gap: 16px;
-  margin-bottom: 18px;
-}
-
-.destination-picker-header h2 {
-  color: var(--page-ink);
-  font-size: 21px;
-  font-weight: 600;
-}
-
-.destination-picker-header button,
-.destination-search button {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  color: var(--page-muted);
-  cursor: pointer;
-}
-
-.destination-search {
-  gap: 10px;
-  padding: 8px 12px;
-  border: 1px solid var(--page-line);
-  border-radius: 12px;
-  background: var(--page-subtle);
-  color: var(--page-muted);
-}
-
-.destination-search input {
-  height: 38px;
-  color: var(--page-ink);
-}
-
-.destination-search input::placeholder {
-  color: var(--page-quiet);
-}
-
-.destination-results {
-  margin-top: 12px;
-}
-
-.destination-result,
-.custom-destination-option {
-  gap: 12px;
-  padding: 10px 4px;
-  color: var(--page-ink);
-}
-
-.result-pin {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: var(--page-accent-tint);
-  color: var(--page-accent);
-}
-
-.result-name {
-  gap: 2px;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.result-name small {
-  color: var(--page-muted);
-  font-size: 12px;
-  font-weight: 400;
-}
-
-.result-check {
-  color: var(--page-accent);
-}
-
-.destination-empty {
-  padding: 24px 8px;
-  color: var(--page-muted);
-}
-
-.custom-destination-option {
-  color: var(--page-accent);
-}
-
-:global([dir="rtl"] .planner-page) {
-  text-align: start;
-}
-
-:global([dir="rtl"] .planner-page *) {
-  letter-spacing: 0;
-}
-
-:global([dir="rtl"] .planner-page .hero-art) {
-  right: auto;
-  left: 40px;
-}
-
-:global([dir="rtl"] .planner-page .field-arrow),
-:global([dir="rtl"] .planner-page .assistant-link .van-icon),
-:global([dir="rtl"] .planner-page .text-link .van-icon),
-:global([dir="rtl"] .planner-page .button-arrow .van-icon),
-:global([dir="rtl"] .planner-page .guide-banner > button .van-icon) {
-  transform: scaleX(-1);
-}
-
-@media (min-width: 768px) {
+@media (min-width: 720px) {
   .planner-page {
-    padding-right: 40px;
-    padding-left: 40px;
+    padding-inline: 32px;
   }
 
-  .hero {
-    min-height: 360px;
-    margin-right: -40px;
-    margin-left: -40px;
-    padding: 48px 40px 40px;
-  }
-
-  .hero-copy {
-    max-width: 56%;
-  }
-
-  .hero-art {
-    right: 64px;
-    bottom: 40px;
-    width: 280px;
-    height: 164px;
-  }
-
-  .route-card {
-    width: 280px;
-  }
-
-  .planner-card {
-    margin-top: 32px;
-    padding: 32px;
-  }
-
-  .destination-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  :global([dir="rtl"] .planner-page .hero-art) {
-    right: auto;
-    left: 64px;
-  }
-}
-
-@media (min-width: 421px) and (max-width: 767px) {
-  .hero {
-    display: flex;
-    min-height: 312px;
-    align-items: center;
-    padding: 24px;
-  }
-
-  .hero-copy {
-    max-width: calc(100% - 184px);
-  }
-
-  .hero h1 {
-    margin: 12px 0 8px;
-    font-size: clamp(28px, 6.5vw, 40px);
-    letter-spacing: -1px;
-  }
-
-  .hero-copy > p {
-    margin-top: 12px;
-    font-size: 14px;
-  }
-
-  .hero-art {
-    top: 50%;
-    right: 24px;
-    bottom: auto;
-    width: 160px;
-    height: 128px;
-    transform: translateY(-50%);
-  }
-
-  .route-card {
-    width: 160px;
-    min-height: 128px;
-    padding: 16px;
-  }
-
-  :global([dir="rtl"] .planner-page .hero-art) {
-    right: auto;
-    left: 24px;
-  }
-}
-
-@media (max-width: 420px) {
-  .planner-page {
-    padding-right: 16px;
-    padding-left: 16px;
-  }
-
-  .hero {
-    min-height: 400px;
-    margin-right: -16px;
-    margin-left: -16px;
-    padding: 28px 16px 20px;
-  }
-
-  .hero-copy {
-    max-width: 100%;
-  }
-
-  .hero h1 {
-    font-size: 36px;
-  }
-
-  .hero-art {
-    right: 16px;
-    bottom: 40px;
-    width: 208px;
-    height: 132px;
-  }
-
-  .route-card {
-    width: 208px;
-    min-height: 128px;
-    padding: 16px;
-    border-radius: 12px;
-  }
-
-  :global([dir="rtl"] .planner-page .hero-art) {
-    right: auto;
-    left: 16px;
-  }
-
-  .planner-card {
-    padding: 16px;
-  }
-
-  .trip-fields {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 16px;
-  }
-
-  .trip-field {
-    padding: 0 4px;
-  }
-
-  .field-divider {
-    display: none;
-  }
-
-  .destination-list {
-    grid-template-columns: 1fr;
+  .style-grid {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 </style>

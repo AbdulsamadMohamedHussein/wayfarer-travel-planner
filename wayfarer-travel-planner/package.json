@@ -10,7 +10,6 @@
   },
   "dependencies": {
     "@dataconnect/generated": "file:src/dataconnect-generated",
-    "axios": "^1.20.0",
     "dompurify": "^3.4.17",
     "firebase": "^13.4.0",
     "marked": "^18.2.0",

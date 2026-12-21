@@ -1,82 +1,55 @@
-# Wayfarer travel planner
+# Nairobi Budget — app
 
-Vue 3 and Vite international trip planner with AI chat.
+The Vue 3 frontend for the Nairobi trip budget planner. See the [root README](../README.md) for the product overview, price data and screenshots.
 
-## Run locally
-
-Run these commands from the project root (the folder containing `firebase.json`):
+## Run
 
 ```sh
 npm install
-npm run dev
+npm run dev      # from the repository root
 ```
 
-`npm run build` and `npm run preview` are also available from the project root.
+Scripts inside this package:
 
-By default, Vite forwards `/api` requests to the configured backend at
-`http://159.75.169.224:1236`. Override the proxy destination when running the
-development server by setting `VITE_API_PROXY_TARGET` in `.env.local`:
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Vite dev server |
+| `npm run build` | Production bundle into `dist` |
+| `npm run preview` | Serve the built bundle |
+
+## Layout
+
+- `src/data/nairobi.js` — every Nairobi price and piece of budgeting copy
+- `src/utils/budget.js` — the deterministic budget engine, plan normalisation, KES/USD formatting
+- `src/views/Home.vue` — trip brief with a live running total
+- `src/views/Budget.vue` — category breakdown, day-by-day costs, tips, comparisons
+- `src/views/Chat.vue` — AI guide (needs the external backend)
+- `src/i18n.js` — language and theme state, persisted in `localStorage`
+- `src/style.css` — design tokens, dark theme, reduced-motion and contrast handling
+
+The budget screens work with no backend and no network access.
+
+## Chat backend (optional)
+
+`Chat.vue` posts to `/api/travel/chat`. Development requests are proxied by Vite:
 
 ```dotenv
+# .env.local
 VITE_API_PROXY_TARGET=http://localhost:1236
 ```
 
-The planner includes an expanded global city catalog and lets travelers search
-for or enter a destination that is not listed. Catalog destinations use their
-local currency; manually entered destinations can choose a budget currency.
-Language and appearance preferences are stored on the current device. Available
-languages are English, Spanish, French, Simplified Chinese, and Japanese;
-appearance can follow the device or be set to light or dark.
+The endpoint should accept `{ "message": "..." }` and reply either as an SSE stream (`data: {"type":"chunk","content":"..."}`, ending with `[DONE]` or `{"done":true}`) or as JSON containing `content`, `response`, `answer` or `message`. Production uses same-origin `/api` unless `VITE_API_BASE_URL` is set at build time.
 
-## Accounts
+## Firebase
 
-Sign-up and sign-in offer Firebase Authentication with Google, Apple, Facebook,
-and email/password. Enable each provider you want to offer in Firebase Console
-under **Authentication → Sign-in method**. Apple and Facebook also require their
-provider-specific developer credentials in Firebase. Add the deployed site and
-local development domains under **Authentication → Settings → Authorized
-domains**. Disabled providers and unauthorized domains produce actionable
-errors. Firebase Authentication manages credentials; the app does not store
-passwords itself.
+Authentication and Analytics are initialised in `src/firebase.js`. Enable the providers you want in Firebase Console under **Authentication → Sign-in method**, and add your deployed domain under **Authorized domains**. The web config in that file is a public client identifier.
 
-The frontend calls these backend endpoints:
+## Deploy
 
-- `POST /api/travel/chat` with `{ "message": "..." }`; the response may be an
-  SSE stream (`data: {"type":"chunk","content":"..."}`) or a JSON reply with a
-  `content`, `response`, `answer`, or `message` string.
-- `POST /api/travel/recommend` with `{ "city": "Beijing", "budget": 3000, "days": 2 }`
-  remains available for the legacy trip-detail route.
-
-Chat requests include recent conversation context and instructions to answer in
-the selected language with practical details. AI replies render sanitized
-Markdown and include a **Continue answer** action so a traveler can request more
-if a response is incomplete. Response quality and maximum length still depend
-on the configured backend model; the frontend cannot raise server token limits
-or verify live prices, opening hours, weather, or visa requirements.
-
-## Production API URL
-
-The production frontend defaults to the same-origin `/api` path. Configure a
-reverse proxy for `/api` on the frontend host, or set `VITE_API_BASE_URL` at
-build time to the backend API prefix, for example:
-
-```dotenv
-VITE_API_BASE_URL=https://api.example.com/api
-```
-
-The backend implementation is not part of this repository. The frontend can
-display server failures, but server-side errors and request validation must be
-fixed in the backend service.
-
-## Deploy to Firebase Hosting
-
-From the project root (the folder containing `firebase.json`), run:
+From the repository root:
 
 ```sh
 firebase deploy --only hosting
 ```
 
-The deploy hook runs `npm run build` before publishing `wayfarer-travel-planner/dist`.
-Firebase App Hosting is a separate product and requires billing; this static
-site uses Firebase Hosting instead. SQL Connect is not deployed by the Hosting
-command.
+The predeploy hook builds this package and publishes `dist` with SPA rewrites.

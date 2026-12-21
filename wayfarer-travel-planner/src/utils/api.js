@@ -1,12 +1,3 @@
-import request from './request';
-
-/**
- * @param {{ city: string, budget: number, days: number }} data
- */
-export function getTravelRecommend(data) {
-  return request.post('/travel/recommend', data);
-}
-
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || '/api'
 
 function getApiUrl(path) {

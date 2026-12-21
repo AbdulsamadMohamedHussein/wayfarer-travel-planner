@@ -7,6 +7,11 @@ const routes = [
     component: () => import('../views/Home.vue'),
   },
   {
+    path: '/budget',
+    name: 'budget',
+    component: () => import('../views/Budget.vue'),
+  },
+  {
     path: '/profile',
     name: 'profile',
     component: () => import('../views/Profile.vue'),
@@ -20,11 +25,6 @@ const routes = [
     path: '/chat',
     name: 'chat',
     component: () => import('../views/Chat.vue'),
-  },
-  {
-    path: '/detail',
-    name: 'Detail',
-    component: () => import('../views/Detail.vue'),
   },
 ]
 

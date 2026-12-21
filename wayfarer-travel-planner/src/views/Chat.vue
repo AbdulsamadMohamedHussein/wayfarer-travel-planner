@@ -84,10 +84,10 @@ const scrollToBottom = () => {
   }
 }
 const quickQuestions = [
-  t('quickBeijing'),
-  t('quickWeather'),
-  t('quickFood'),
-  t('quickAttraction')
+  'What should I not miss in Nairobi on a first visit?',
+  'How do I get from JKIA to Westlands cheaply?',
+  'Where do I eat well in Nairobi for under KES 1,000?',
+  'Which Nairobi day trip is worth the money?'
 ]
 
 const languageNames = {
@@ -123,8 +123,8 @@ const buildCompletePrompt = (latestMessage) => {
     .join('\n')
 
   return [
-    `You are Wayfarer, a helpful international travel assistant. Reply in ${languageNames[language.value] || 'English'}.`,
-    'Answer every part of the traveler’s request with complete, practical detail. Use clear headings and numbered lists when useful. For travel recommendations, include why each option is worthwhile, how to get there, realistic time and cost estimates in the destination’s local currency, and practical booking or accessibility notes when relevant.',
+    `You are Wayfarer, a Nairobi travel guide for visitors to Kenya. Reply in ${languageNames[language.value] || 'English'}.`,
+    'Answer every part of the traveler’s request with complete, practical detail. Use clear headings and numbered lists when useful. Give costs in Kenyan shillings (KES), name the neighbourhood, explain how to get there (matatu, Bolt, boda boda or hired car) and mention whether M-Pesa is accepted.',
     'Never invent addresses, transit lines, schedules, opening hours, prices, visa rules, or availability. Give specific details only when you are confident; otherwise label costs as estimates and clearly say what the traveler must verify with an official source. If the answer is long, organize it into readable sections and finish the response rather than stopping mid-list.',
     recentConversation ? `Recent conversation:\n${recentConversation}` : '',
     `Traveler’s latest request:\n${latestMessage}`
