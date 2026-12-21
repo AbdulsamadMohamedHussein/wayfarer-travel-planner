@@ -34,12 +34,25 @@ const router = createRouter({
   routes,
 })
 
-// Signed-in visitors go straight into the planner instead of the auth screen.
+// The planner, budget and chat screens belong to account holders. Guests are
+// sent to the auth screen, keeping their destination so it can be restored.
+const guestRoutes = new Set(['signup'])
+
 router.beforeEach(async (to) => {
-  if (to.name === 'signup') {
-    await auth.authStateReady()
-    if (auth.currentUser) return { name: 'home' }
+  await auth.authStateReady()
+  const signedIn = Boolean(auth.currentUser)
+
+  if (!signedIn && !guestRoutes.has(to.name)) {
+    return {
+      name: 'signup',
+      query: to.fullPath === '/' ? {} : { next: to.fullPath },
+    }
   }
+
+  if (signedIn && to.name === 'signup') {
+    return { name: 'home' }
+  }
+
   return true
 })
 

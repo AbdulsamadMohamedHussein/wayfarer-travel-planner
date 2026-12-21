@@ -32,10 +32,16 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const isEmailAddress = (value) => value.includes('@')
 const syntheticEmail = (name) => `${name.toLowerCase()}@${ACCOUNT_DOMAIN}`
 
+// Returns the planner link a guest was blocked from, or the home planner.
+const afterAuthPath = () => {
+  const next = route.query.next
+  return typeof next === 'string' && next.startsWith('/') && !next.startsWith('//') ? next : '/'
+}
+
 // Anyone who already has an account belongs in the planner, not on this screen.
 onMounted(async () => {
   await auth.authStateReady()
-  if (auth.currentUser) await router.replace('/')
+  if (auth.currentUser) await router.replace(afterAuthPath())
 })
 
 const firebaseErrorKeys = {
@@ -99,7 +105,7 @@ const submit = async () => {
       const accountEmail = isEmailAddress(identifier) ? identifier : syntheticEmail(identifier)
       await signInWithEmailAndPassword(auth, accountEmail, password.value)
     }
-    await router.replace('/')
+    await router.replace(afterAuthPath())
   } catch (error) {
     if (!firebaseErrorKeys[error.code]) console.error('Firebase authentication failed:', error)
     errorMessage.value = t(firebaseErrorKeys[error.code] || 'authUnexpectedError')
@@ -160,13 +166,10 @@ const toggleMode = () => {
 <template>
   <main class="auth-page">
     <header class="auth-header">
-      <button class="auth-back" type="button" :aria-label="t('back')" @click="router.push('/')">
-        <van-icon name="arrow-left" />
-      </button>
-      <a class="auth-brand" href="/" @click.prevent="router.push('/')">
+      <span class="auth-brand">
         <img class="auth-mark" src="../assets/logo.svg" alt="" width="29" height="29" />
         <span>Nairobi Budget</span>
-      </a>
+      </span>
     </header>
 
     <section class="auth-card">
@@ -291,19 +294,6 @@ const toggleMode = () => {
   align-items: center;
   gap: 12px;
   margin: 0 auto;
-}
-
-.auth-back {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 auto;
-  place-items: center;
-  border: 1px solid #e6ebe5;
-  border-radius: 11px;
-  background: #fff;
-  color: #496052;
-  cursor: pointer;
 }
 
 .auth-brand {
