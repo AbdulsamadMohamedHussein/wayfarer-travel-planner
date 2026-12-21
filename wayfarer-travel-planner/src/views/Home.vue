@@ -9,7 +9,7 @@
         </span>
       </a>
       <div class="header-actions">
-        <button class="guide-link" type="button" @click="router.push('/chat')">
+        <button v-if="authReady && !isGuest" class="guide-link" type="button" @click="router.push('/chat')">
           Ask our guide
           <van-icon name="arrow" />
         </button>
