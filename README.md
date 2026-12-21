@@ -2,6 +2,8 @@
 
 A mobile-first planner that prices a trip to **Nairobi, Kenya** before you book it. You choose your nights, travel style and neighbourhood; it returns a full budget in Kenyan shillings — beds, meals, matatus, entry fees, shopping and a safety buffer — broken down by category and by day.
 
+**Live: <https://nairobi-budget-app.web.app>**
+
 <p>
   <img alt="Vue 3" src="https://img.shields.io/badge/Vue-3-42b883?logo=vuedotjs&logoColor=white" />
   <img alt="Vite" src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white" />
@@ -187,7 +189,7 @@ npm run build
 firebase deploy --only hosting
 ```
 
-`firebase.json` runs the build as a `predeploy` hook and publishes `wayfarer-travel-planner/dist` with SPA rewrites so `/budget` links resolve on refresh.
+`firebase.json` runs the build as a `predeploy` hook and publishes `wayfarer-travel-planner/dist` with SPA rewrites so `/budget` links resolve on refresh. The `.firebaserc` default project is `nairobi-budget-app`, serving at <https://nairobi-budget-app.web.app>.
 
 ---
 
