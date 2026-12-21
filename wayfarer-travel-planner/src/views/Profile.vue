@@ -26,6 +26,7 @@ const recoveryEmail = computed(() => {
 const handleSignOut = async () => {
   try {
     await signOut(auth)
+    await router.replace('/')
   } catch (error) {
     console.error('Firebase sign-out failed:', error)
     showToast(t('authUnexpectedError'))

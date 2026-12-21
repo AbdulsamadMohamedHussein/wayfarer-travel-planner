@@ -34,9 +34,10 @@ const router = createRouter({
   routes,
 })
 
-// The planner, budget and chat screens belong to account holders. Guests are
-// sent to the auth screen, keeping their destination so it can be restored.
-const guestRoutes = new Set(['signup'])
+// The planner is a read-only preview for guests; the budget breakdown, the AI
+// guide and account settings need one. Their destination is kept so it can be
+// restored after signing in.
+const guestRoutes = new Set(['signup', 'home'])
 
 router.beforeEach(async (to) => {
   await auth.authStateReady()

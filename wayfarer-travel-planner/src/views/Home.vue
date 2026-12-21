@@ -81,6 +81,17 @@
       </div>
     </section>
 
+    <div v-if="authReady && isGuest" class="guest-banner">
+      <div class="guest-banner-copy">
+        <strong>Preview only</strong>
+        <p>A sample plan — create an account to change it and open the full budget breakdown.</p>
+      </div>
+      <button class="guest-banner-action" type="button" @click="router.push('/signup')">
+        Create account
+      </button>
+    </div>
+
+    <fieldset class="plan-lock" :disabled="!authReady || isGuest">
     <section class="brief-card" aria-labelledby="brief-title">
       <div class="section-heading">
         <div>
@@ -266,15 +277,16 @@
         </button>
       </div>
     </section>
+    </fieldset>
 
     <div class="sticky-cta">
       <div class="cta-copy">
         <small>{{ plan.days }} days · {{ plan.travellers }} {{ plan.travellers === 1 ? 'traveller' : 'travellers' }}</small>
         <strong>{{ formatKes(result.total) }}</strong>
       </div>
-      <button class="cta-button" type="button" @click="goToBudget">
-        See the full budget
-        <van-icon name="arrow" />
+      <button class="cta-button" type="button" @click="isGuest ? router.push('/signup') : goToBudget()">
+        {{ isGuest ? 'Create an account' : 'See the full budget' }}
+        <van-icon :name="isGuest ? 'user-o' : 'arrow'" />
       </button>
     </div>
 
@@ -283,8 +295,10 @@
 </template>
 
 <script setup>
-import { computed, reactive, watch } from 'vue'
+import { computed, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { onAuthStateChanged } from 'firebase/auth'
+import { auth } from '../firebase'
 import {
   AIRPORT_TRANSFER,
   BUFFER_OPTIONS,
@@ -311,6 +325,15 @@ import {
 import { setTheme, theme } from '../i18n'
 
 const router = useRouter()
+
+// Guests see a locked sample plan; the controls unlock once an account exists.
+const authReady = ref(false)
+const isGuest = ref(true)
+const stopAuthWatch = onAuthStateChanged(auth, (user) => {
+  isGuest.value = !user
+  authReady.value = true
+})
+onUnmounted(stopAuthWatch)
 
 const storedTheme = typeof localStorage !== 'undefined' ? localStorage.getItem('nairobi-plan') : null
 let initial = DEFAULT_PLAN
@@ -893,6 +916,61 @@ watch(plan, (value) => {
   color: var(--color-muted);
   font-size: 11px;
   font-weight: 500;
+}
+
+.plan-lock {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.plan-lock[disabled] button:disabled,
+.plan-lock[disabled] input:disabled,
+.plan-lock[disabled] select:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.guest-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid rgba(37, 42, 38, 0.12);
+  border-radius: 14px;
+  background: var(--color-card);
+}
+
+.guest-banner-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.guest-banner-copy strong {
+  font-size: 12.5px;
+}
+
+.guest-banner-copy p {
+  margin: 2px 0 0;
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.guest-banner-action {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--color-green);
+  color: #f6f8f5;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .sticky-cta {
