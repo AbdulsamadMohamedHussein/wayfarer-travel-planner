@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { showToast } from 'vant'
 import {
@@ -31,6 +31,12 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const isEmailAddress = (value) => value.includes('@')
 const syntheticEmail = (name) => `${name.toLowerCase()}@${ACCOUNT_DOMAIN}`
+
+// Anyone who already has an account belongs in the planner, not on this screen.
+onMounted(async () => {
+  await auth.authStateReady()
+  if (auth.currentUser) await router.replace('/')
+})
 
 const firebaseErrorKeys = {
   'auth/email-already-in-use': 'authUsernameTaken',
@@ -93,7 +99,7 @@ const submit = async () => {
       const accountEmail = isEmailAddress(identifier) ? identifier : syntheticEmail(identifier)
       await signInWithEmailAndPassword(auth, accountEmail, password.value)
     }
-    await router.replace('/profile')
+    await router.replace('/')
   } catch (error) {
     if (!firebaseErrorKeys[error.code]) console.error('Firebase authentication failed:', error)
     errorMessage.value = t(firebaseErrorKeys[error.code] || 'authUnexpectedError')

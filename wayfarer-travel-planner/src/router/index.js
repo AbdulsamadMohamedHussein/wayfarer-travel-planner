@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { auth } from '../firebase'
 
 const routes = [
   {
@@ -31,6 +32,15 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
+})
+
+// Signed-in visitors go straight into the planner instead of the auth screen.
+router.beforeEach(async (to) => {
+  if (to.name === 'signup') {
+    await auth.authStateReady()
+    if (auth.currentUser) return { name: 'home' }
+  }
+  return true
 })
 
 export default router
