@@ -65,8 +65,9 @@
 import { nextTick, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { showToast } from 'vant'
-import { fetchStream } from '../utils/api'
-import ChatBubble from '../components/ChatBubble.vue' 
+import { getAI, getGenerativeModel, GoogleAIBackend } from 'firebase/ai'
+import { firebaseApp } from '../firebase'
+import ChatBubble from '../components/ChatBubble.vue'
 import { language, t } from '../i18n'
 
 const router = useRouter()
@@ -95,6 +96,36 @@ const languageNames = {
   ar: 'Arabic', ru: 'Russian', pt: 'Portuguese'
 }
 
+const buildSystemPrompt = () => [
+  'You are Wayfarer, a Nairobi travel guide for visitors to Kenya.',
+  `Reply in ${languageNames[language.value] || 'English'}.`,
+  'Answer every part of the traveler’s request with complete, practical detail. Use clear headings and numbered lists when useful. Give costs in Kenyan shillings (KES), name the neighbourhood, explain how to get there (matatu, Bolt, boda boda or hired car) and mention whether M-Pesa is accepted.',
+  'Never invent addresses, transit lines, schedules, opening hours, prices, visa rules, or availability. Give specific details only when you are confident; otherwise label costs as estimates and clearly say what the traveler must verify with an official source. If the answer is long, organize it into readable sections and finish the response rather than stopping mid-list.'
+].join('\n')
+
+let chatSessionPromise = null
+const getChatSession = () => {
+  if (!chatSessionPromise) {
+    chatSessionPromise = (async () => {
+      const ai = getAI(firebaseApp, { backend: new GoogleAIBackend() })
+      const model = getGenerativeModel(ai, {
+        model: 'gemini-2.5-flash',
+        systemInstruction: buildSystemPrompt(),
+      })
+      return model.startChat()
+    })()
+  }
+  return chatSessionPromise
+}
+
+const describeAiError = (error) => {
+  const raw = error?.message || ''
+  if (/permission|403|precondition|not found|exhausted|quota|failed/i.test(raw)) {
+    return 'The Gemini API is not enabled for this Firebase project yet. In Firebase Console, open AI Logic, click Get started, then try again.'
+  }
+  return raw
+}
+
 const copyPrompt = async () => {
   try {
     await navigator.clipboard.writeText(generatedPrompt.value)
@@ -115,22 +146,6 @@ const copyPrompt = async () => {
   showToast(t('promptCopied'))
 }
 
-const buildCompletePrompt = (latestMessage) => {
-  const recentConversation = messages.value
-    .slice(0, -1)
-    .slice(-8)
-    .map((message) => `${message.role === 'user' ? 'Traveler' : 'Assistant'}: ${(message.contextContent || message.content).slice(0, 1800)}`)
-    .join('\n')
-
-  return [
-    `You are Wayfarer, a Nairobi travel guide for visitors to Kenya. Reply in ${languageNames[language.value] || 'English'}.`,
-    'Answer every part of the traveler’s request with complete, practical detail. Use clear headings and numbered lists when useful. Give costs in Kenyan shillings (KES), name the neighbourhood, explain how to get there (matatu, Bolt, boda boda or hired car) and mention whether M-Pesa is accepted.',
-    'Never invent addresses, transit lines, schedules, opening hours, prices, visa rules, or availability. Give specific details only when you are confident; otherwise label costs as estimates and clearly say what the traveler must verify with an official source. If the answer is long, organize it into readable sections and finish the response rather than stopping mid-list.',
-    recentConversation ? `Recent conversation:\n${recentConversation}` : '',
-    `Traveler’s latest request:\n${latestMessage}`
-  ].filter(Boolean).join('\n\n')
-}
-
 const fetchAIResponse = async (userMessage) => {
   isStreaming.value = true
   messages.value.push({
@@ -143,16 +158,21 @@ const fetchAIResponse = async (userMessage) => {
   await nextTick()
 
   try {
-    await fetchStream('chat', { message: buildCompletePrompt(userMessage) }, (chunk) => {
-      assistantMessage.content += chunk
-      scrollToBottom()
-    })
+    const session = await getChatSession()
+    const result = await session.sendMessageStream(userMessage)
+    for await (const chunk of result.stream) {
+      const text = chunk.text()
+      if (text) {
+        assistantMessage.content += text
+        scrollToBottom()
+      }
+    }
     if (!assistantMessage.content) {
       assistantMessage.content = t('emptyAnswer')
     }
   } catch (error) {
     console.error('AI chat request failed:', error)
-    assistantMessage.content = `${t('aiError')} ${error.message || ''}`.trim()
+    assistantMessage.content = `${t('aiError')} ${describeAiError(error)}`
   } finally {
     isStreaming.value = false
     scrollToBottom()

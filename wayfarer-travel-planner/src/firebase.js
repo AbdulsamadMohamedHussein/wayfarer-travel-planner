@@ -3,13 +3,13 @@ import { getAnalytics, isSupported } from 'firebase/analytics'
 import { getAuth } from 'firebase/auth'
 
 const firebaseConfig = {
-  apiKey: "AIzaSyChJaREno2dGhpI9ezMln_AYraiMRezOp0",
-  authDomain: "trip-org-81737.firebaseapp.com",
-  projectId: "trip-org-81737",
-  storageBucket: "trip-org-81737.firebasestorage.app",
-  messagingSenderId: "248249684904",
-  appId: "1:248249684904:web:3a6266fb8358f2145c839d",
-  measurementId: "G-9TQ8PSX2Q0"
+  apiKey: "AIzaSyBOnDWna6M8GW2gDMqD-5PL32MDBg5iy9U",
+  authDomain: "nairobi-budget-app.firebaseapp.com",
+  projectId: "nairobi-budget-app",
+  storageBucket: "nairobi-budget-app.firebasestorage.app",
+  messagingSenderId: "672321012236",
+  appId: "1:672321012236:web:90eede4e56dddfe612e429",
+  measurementId: "G-W6621KF8GY"
 };
 
 export const firebaseApp = getApps().length ? getApp() : initializeApp(firebaseConfig)
