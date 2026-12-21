@@ -32,10 +32,10 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const isEmailAddress = (value) => value.includes('@')
 const syntheticEmail = (name) => `${name.toLowerCase()}@${ACCOUNT_DOMAIN}`
 
-// Returns the planner link a guest was blocked from, or the home planner.
+// A new account opens on the account screen; blocked pages take priority.
 const afterAuthPath = () => {
   const next = route.query.next
-  return typeof next === 'string' && next.startsWith('/') && !next.startsWith('//') ? next : '/'
+  return typeof next === 'string' && next.startsWith('/') && !next.startsWith('//') ? next : '/profile'
 }
 
 // Anyone who already has an account belongs in the planner, not on this screen.

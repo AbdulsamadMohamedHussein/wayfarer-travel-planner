@@ -34,10 +34,10 @@ const router = createRouter({
   routes,
 })
 
-// The planner is a read-only preview for guests; the budget breakdown, the AI
-// guide and account settings need one. Their destination is kept so it can be
-// restored after signing in.
-const guestRoutes = new Set(['signup', 'home'])
+// The planner preview and the account screen are open to guests, so a new
+// visitor can register from the You tab. The budget breakdown and the AI guide
+// need an account; their destination is kept so it can be restored after entry.
+const guestRoutes = new Set(['signup', 'home', 'profile'])
 
 router.beforeEach(async (to) => {
   await auth.authStateReady()

@@ -71,9 +71,18 @@ const startAnotherAccount = async () => {
           {{ t('accountCreateAnother') }}
         </button>
       </div>
-      <button v-else class="account-action" type="button" @click="router.push({ path: '/signup', query: { mode: 'signin' } })">
-        {{ t('authSignInButton') }}
-      </button>
+      <div v-else class="account-actions">
+        <button class="account-action account-action-primary" type="button" @click="router.push('/signup')">
+          {{ t('accountCreate') }}
+        </button>
+        <button
+          class="account-action account-action-ghost"
+          type="button"
+          @click="router.push({ path: '/signup', query: { mode: 'signin' } })"
+        >
+          {{ t('authSignInButton') }}
+        </button>
+      </div>
     </section>
 
     <section class="settings-card" aria-labelledby="language-title">
@@ -231,6 +240,12 @@ const startAnotherAccount = async () => {
   border-color: transparent;
   background: transparent;
   color: #7d8b80;
+}
+
+.account-action-primary {
+  border-color: transparent;
+  background: #28745a;
+  color: #fff;
 }
 
 .settings-section-icon {
