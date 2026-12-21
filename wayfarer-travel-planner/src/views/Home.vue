@@ -114,32 +114,45 @@
     <section class="brief-card" aria-labelledby="brief-title">
       <div class="section-heading">
         <div>
-          <div class="section-kicker">Trip brief</div>
-          <h2 id="brief-title">Four questions, one budget</h2>
+          <div class="section-kicker">{{ finished ? 'Your brief' : 'Trip brief' }}</div>
+          <h2 id="brief-title">{{ finished ? 'Ready when you are' : STEP_TITLES[stepIndex] }}</h2>
         </div>
+        <span v-if="!finished" class="step-count">{{ stepIndex + 1 }} of {{ TOTAL_STEPS }}</span>
       </div>
 
-      <div class="counter-row">
-        <div class="counter">
-          <span class="counter-label">Days in Nairobi</span>
-          <div class="counter-control">
-            <button type="button" aria-label="One day fewer" @click="step('days', -1)">−</button>
-            <output>{{ plan.days }}</output>
-            <button type="button" aria-label="One day more" @click="step('days', 1)">+</button>
-          </div>
-        </div>
-        <div class="counter">
-          <span class="counter-label">Travellers</span>
-          <div class="counter-control">
-            <button type="button" aria-label="One traveller fewer" @click="step('travellers', -1)">−</button>
-            <output>{{ plan.travellers }}</output>
-            <button type="button" aria-label="One traveller more" @click="step('travellers', 1)">+</button>
-          </div>
-        </div>
+      <div v-if="!finished" class="wizard-bar" aria-hidden="true">
+        <span :style="{ width: `${((stepIndex + 1) / TOTAL_STEPS) * 100}%` }"></span>
       </div>
 
-      <fieldset class="field-group">
-        <legend>Travel style</legend>
+      <div v-if="!finished && stepIndex === 0" class="wizard-step">
+        <p class="step-hint">When do you land, and who is coming with you?</p>
+        <label class="date-field">
+          <span>Arrival date</span>
+          <input v-model="plan.startDate" type="date" :min="todayIso" />
+        </label>
+        <div class="counter-row">
+          <div class="counter">
+            <span class="counter-label">Days in Nairobi</span>
+            <div class="counter-control">
+              <button type="button" aria-label="One day fewer" @click="bump('days', -1)">−</button>
+              <output>{{ plan.days }}</output>
+              <button type="button" aria-label="One day more" @click="bump('days', 1)">+</button>
+            </div>
+          </div>
+          <div class="counter">
+            <span class="counter-label">Travellers</span>
+            <div class="counter-control">
+              <button type="button" aria-label="One traveller fewer" @click="bump('travellers', -1)">−</button>
+              <output>{{ plan.travellers }}</output>
+              <button type="button" aria-label="One traveller more" @click="bump('travellers', 1)">+</button>
+            </div>
+          </div>
+        </div>
+        <p class="step-foot">{{ dateRange }}</p>
+      </div>
+
+      <div v-else-if="!finished && stepIndex === 1" class="wizard-step">
+        <p class="step-hint">Pick the comfort level you actually want to pay for.</p>
         <div class="style-grid">
           <button
             v-for="style in STYLES"
@@ -155,10 +168,10 @@
             <span class="style-price">{{ formatKes(nightlyRate(style.id)) }} {{ style.id === 'budget' ? 'per bed' : 'per room' }}</span>
           </button>
         </div>
-      </fieldset>
+      </div>
 
-      <fieldset class="field-group">
-        <legend>Where you stay</legend>
+      <div v-else-if="!finished && stepIndex === 2" class="wizard-step">
+        <p class="step-hint">Where you sleep decides the ride home at night.</p>
         <div class="area-grid">
           <button
             v-for="area in NEIGHBOURHOODS"
@@ -174,106 +187,154 @@
           </button>
         </div>
         <p class="area-blurb">{{ selectedArea.blurb }}</p>
-      </fieldset>
+      </div>
 
-      <fieldset class="field-group">
-        <legend>How you eat</legend>
-        <div class="slider-head">
-          <strong>{{ FOOD_STEPS[plan.food].label }}</strong>
-          <span>{{ FOOD_STEPS[plan.food].detail }}</span>
-        </div>
-        <input
-          v-model.number="plan.food"
-          class="range"
-          type="range"
-          min="0"
-          :max="FOOD_STEPS.length - 1"
-          step="1"
-          aria-label="Food style"
-        />
-        <div class="range-scale" aria-hidden="true">
-          <span>{{ FOOD_STEPS[0].label }}</span>
-          <span>{{ FOOD_STEPS[FOOD_STEPS.length - 1].label }}</span>
-        </div>
-      </fieldset>
+      <div v-else-if="!finished && stepIndex === 3" class="wizard-step">
+        <p class="step-hint">How you eat, and how hard you want to push each day.</p>
+        <fieldset class="field-group">
+          <legend>How you eat</legend>
+          <div class="slider-head">
+            <strong>{{ FOOD_STEPS[plan.food].label }}</strong>
+            <span>{{ FOOD_STEPS[plan.food].detail }}</span>
+          </div>
+          <input
+            v-model.number="plan.food"
+            class="range"
+            type="range"
+            min="0"
+            :max="FOOD_STEPS.length - 1"
+            step="1"
+            aria-label="Food style"
+          />
+          <div class="range-scale" aria-hidden="true">
+            <span>{{ FOOD_STEPS[0].label }}</span>
+            <span>{{ FOOD_STEPS[FOOD_STEPS.length - 1].label }}</span>
+          </div>
+        </fieldset>
 
-      <fieldset class="field-group">
-        <legend>How busy your days are</legend>
-        <div class="slider-head">
-          <strong>{{ INTENSITY_STEPS[plan.intensity].label }}</strong>
-          <span>{{ INTENSITY_STEPS[plan.intensity].detail }}</span>
-        </div>
-        <input
-          v-model.number="plan.intensity"
-          class="range"
-          type="range"
-          min="0"
-          :max="INTENSITY_STEPS.length - 1"
-          step="1"
-          aria-label="Activity pace"
-        />
-        <div class="range-scale" aria-hidden="true">
-          <span>{{ INTENSITY_STEPS[0].label }}</span>
-          <span>{{ INTENSITY_STEPS[INTENSITY_STEPS.length - 1].label }}</span>
-        </div>
-      </fieldset>
+        <fieldset class="field-group">
+          <legend>How busy your days are</legend>
+          <div class="slider-head">
+            <strong>{{ INTENSITY_STEPS[plan.intensity].label }}</strong>
+            <span>{{ INTENSITY_STEPS[plan.intensity].detail }}</span>
+          </div>
+          <input
+            v-model.number="plan.intensity"
+            class="range"
+            type="range"
+            min="0"
+            :max="INTENSITY_STEPS.length - 1"
+            step="1"
+            aria-label="Activity pace"
+          />
+          <div class="range-scale" aria-hidden="true">
+            <span>{{ INTENSITY_STEPS[0].label }}</span>
+            <span>{{ INTENSITY_STEPS[INTENSITY_STEPS.length - 1].label }}</span>
+          </div>
+        </fieldset>
+      </div>
 
-      <fieldset class="field-group">
-        <legend>Shopping and gifts <span class="legend-note">per person</span></legend>
-        <div class="chip-row">
+      <div v-else-if="!finished" class="wizard-step">
+        <p class="step-hint">Anything extra, and how much breathing room to leave.</p>
+        <fieldset class="field-group">
+          <legend>Shopping and gifts <span class="legend-note">per person</span></legend>
+          <div class="chip-row">
+            <button
+              v-for="option in SHOPPING_OPTIONS"
+              :key="option"
+              type="button"
+              class="chip"
+              :class="{ selected: plan.shopping === option }"
+              :aria-pressed="plan.shopping === option"
+              @click="plan.shopping = option"
+            >
+              {{ option ? formatKes(option) : 'None' }}
+            </button>
+          </div>
+        </fieldset>
+
+        <fieldset class="field-group">
+          <legend>Safety buffer</legend>
+          <div class="chip-row">
+            <button
+              v-for="option in BUFFER_OPTIONS"
+              :key="option"
+              type="button"
+              class="chip"
+              :class="{ selected: plan.buffer === option }"
+              :aria-pressed="plan.buffer === option"
+              @click="plan.buffer = option"
+            >
+              {{ option }}%
+            </button>
+          </div>
+          <p class="field-hint">Covers the late-night Bolt, the extra beer and the fare that rose while you were eating.</p>
+        </fieldset>
+
+        <fieldset class="field-group">
+          <legend>Add-ons</legend>
           <button
-            v-for="option in SHOPPING_OPTIONS"
-            :key="option"
+            v-for="extra in EXTRAS"
+            :key="extra.id"
             type="button"
-            class="chip"
-            :class="{ selected: plan.shopping === option }"
-            :aria-pressed="plan.shopping === option"
-            @click="plan.shopping = option"
+            class="toggle-row"
+            role="switch"
+            :aria-checked="Boolean(plan[extra.id])"
+            @click="plan[extra.id] = plan[extra.id] ? 0 : 1"
           >
-            {{ option ? formatKes(option) : 'None' }}
+            <span class="toggle-copy">
+              <strong>{{ extra.label }}</strong>
+              <small>{{ extra.detail }}</small>
+            </span>
+            <span class="toggle-price">{{ extra.price }}</span>
+            <span class="toggle-switch" :class="{ on: plan[extra.id] }" aria-hidden="true">
+              <span></span>
+            </span>
           </button>
-        </div>
-      </fieldset>
+        </fieldset>
+      </div>
 
-      <fieldset class="field-group">
-        <legend>Safety buffer</legend>
-        <div class="chip-row">
-          <button
-            v-for="option in BUFFER_OPTIONS"
-            :key="option"
-            type="button"
-            class="chip"
-            :class="{ selected: plan.buffer === option }"
-            :aria-pressed="plan.buffer === option"
-            @click="plan.buffer = option"
-          >
-            {{ option }}%
-          </button>
-        </div>
-        <p class="field-hint">Covers the late-night Bolt, the extra beer and the fare that rose while you were eating.</p>
-      </fieldset>
-
-      <fieldset class="field-group">
-        <legend>Add-ons</legend>
-        <button
-          v-for="extra in EXTRAS"
-          :key="extra.id"
-          type="button"
-          class="toggle-row"
-          role="switch"
-          :aria-checked="Boolean(plan[extra.id])"
-          @click="plan[extra.id] = plan[extra.id] ? 0 : 1"
-        >
-          <span class="toggle-copy">
-            <strong>{{ extra.label }}</strong>
-            <small>{{ extra.detail }}</small>
-          </span>
-          <span class="toggle-price">{{ extra.price }}</span>
-          <span class="toggle-switch" :class="{ on: plan[extra.id] }" aria-hidden="true">
-            <span></span>
-          </span>
+      <div v-else class="wizard-step">
+        <dl class="brief-facts">
+          <div>
+            <dt>Dates</dt>
+            <dd>{{ dateRange }}</dd>
+          </div>
+          <div>
+            <dt>Party</dt>
+            <dd>{{ plan.travellers }} {{ plan.travellers === 1 ? 'traveller' : 'travellers' }}</dd>
+          </div>
+          <div>
+            <dt>Style</dt>
+            <dd>{{ styleName(plan.style) }}</dd>
+          </div>
+          <div>
+            <dt>Staying in</dt>
+            <dd>{{ selectedArea.name }}</dd>
+          </div>
+          <div>
+            <dt>Eating</dt>
+            <dd>{{ FOOD_STEPS[plan.food].label }}</dd>
+          </div>
+          <div>
+            <dt>Pace</dt>
+            <dd>{{ INTENSITY_STEPS[plan.intensity].label }}</dd>
+          </div>
+        </dl>
+        <button class="edit-brief" type="button" @click="startOver">
+          <van-icon name="edit" /> Change answers
         </button>
-      </fieldset>
+      </div>
+
+      <div v-if="!finished" class="step-nav">
+        <button class="step-back" type="button" :disabled="stepIndex === 0" @click="stepIndex -= 1">
+          <van-icon name="arrow-left" /> Back
+        </button>
+        <button class="step-next" type="button" @click="nextStep">
+          {{ stepIndex === TOTAL_STEPS - 1 ? 'Build the day plan' : 'Continue' }}
+          <van-icon name="arrow" />
+        </button>
+      </div>
     </section>
 
     <section class="templates" aria-labelledby="templates-title">
@@ -297,6 +358,8 @@
       </div>
     </section>
     </fieldset>
+
+    <TripCalendar v-if="showCalendar" class="calendar-slot" :plan="plan" :result="result" />
 
     <p class="price-note">{{ PRICE_NOTE }}</p>
   </main>
@@ -326,11 +389,14 @@ import {
   DEFAULT_PLAN,
   buildBudget,
   formatKes,
+  formatShortDate,
   formatUsd,
   normalisePlan,
+  planDates,
   planToQuery,
 } from '../utils/budget'
 import { setTheme, theme } from '../i18n'
+import TripCalendar from '../components/TripCalendar.vue'
 
 const router = useRouter()
 
@@ -354,6 +420,36 @@ try {
 const plan = reactive({ ...initial })
 const result = computed(() => buildBudget(plan))
 const selectedArea = computed(() => NEIGHBOURHOODS.find((item) => item.id === plan.area) || NEIGHBOURHOODS[0])
+
+// The brief is asked one question at a time; the day plan appears once it is done.
+const TOTAL_STEPS = 5
+const STEP_TITLES = [
+  'When are you coming?',
+  'How do you like to travel?',
+  'Where will you sleep?',
+  'How you eat and move',
+  'Anything extra?',
+]
+const stepIndex = ref(0)
+const finished = ref(Boolean(storedTheme))
+const showCalendar = computed(() => finished.value || isGuest.value)
+const todayIso = new Date().toISOString().slice(0, 10)
+
+const nextStep = () => {
+  if (stepIndex.value < TOTAL_STEPS - 1) stepIndex.value += 1
+  else finished.value = true
+}
+
+const startOver = () => {
+  finished.value = false
+  stepIndex.value = 0
+}
+
+const dateRange = computed(() => {
+  const { start, end } = planDates(plan)
+  if (plan.days === 1) return formatShortDate(start)
+  return `${formatShortDate(start)} → ${formatShortDate(end)}`
+})
 
 const EXTRAS = computed(() => {
   const transfer = AIRPORT_TRANSFER[plan.style]
@@ -390,7 +486,7 @@ const toggleTheme = () => setTheme(isDarkMode.value ? 'light' : 'dark')
 const styleName = (id) => STYLES.find((item) => item.id === id)?.name || id
 const nightlyRate = (styleId) => selectedArea.value.nightly[styleId]
 
-const step = (field, delta) => {
+const bump = (field, delta) => {
   const limits = field === 'days' ? [1, 30] : [1, 12]
   plan[field] = Math.min(Math.max(plan[field] + delta, limits[0]), limits[1])
 }
@@ -624,6 +720,161 @@ watch(plan, (value) => {
   font-size: 19px;
   font-weight: 600;
   letter-spacing: -0.02em;
+}
+
+.step-count {
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--color-green-soft);
+  color: var(--color-green);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.wizard-bar {
+  height: 4px;
+  margin: -4px 0 20px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-line);
+}
+
+.wizard-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-green);
+  transition: width 240ms ease;
+}
+
+.wizard-step {
+  display: grid;
+  gap: 16px;
+}
+
+.step-hint {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.step-foot {
+  margin: 0;
+  color: var(--color-green);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.date-field {
+  display: grid;
+  gap: 6px;
+}
+
+.date-field span {
+  color: var(--color-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.date-field input {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 14px;
+}
+
+.step-nav {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.step-back,
+.step-next {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.step-back {
+  flex: 0 0 auto;
+  padding-inline: 18px;
+  border: 1px solid var(--color-line);
+  background: transparent;
+  color: var(--color-ink);
+}
+
+.step-back:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.step-next {
+  border: 0;
+  background: var(--color-green);
+  color: var(--color-on-green);
+}
+
+.brief-facts {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.brief-facts div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.brief-facts dt {
+  color: var(--color-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.brief-facts dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.edit-brief {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-green);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
 }
 
 .counter-row {
@@ -1063,9 +1314,10 @@ watch(plan, (value) => {
     display: grid;
     grid-template-columns: minmax(340px, 430px) minmax(0, 1fr);
     grid-template-areas:
-      "topbar topbar"
-      "intro  plan"
-      "note   note";
+      "topbar   topbar"
+      "intro    plan"
+      "intro    calendar"
+      "note     note";
     column-gap: 48px;
     align-items: start;
     max-width: 1200px;
@@ -1150,6 +1402,10 @@ watch(plan, (value) => {
   .plan-lock {
     grid-area: plan;
     margin-top: 28px;
+  }
+
+  .calendar-slot {
+    grid-area: calendar;
   }
 
   .brief-card {

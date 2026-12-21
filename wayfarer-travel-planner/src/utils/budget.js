@@ -15,7 +15,15 @@ import {
   USD_RATE,
 } from '../data/nairobi'
 
+const todayIso = () => {
+  const now = new Date()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${now.getFullYear()}-${month}-${day}`
+}
+
 export const DEFAULT_PLAN = {
+  startDate: todayIso(),
   days: 4,
   travellers: 2,
   style: 'mid',
@@ -45,6 +53,9 @@ export function normalisePlan(input = {}) {
     : DEFAULT_PLAN.shopping
 
   return {
+    startDate: /^\d{4}-\d{2}-\d{2}$/.test(String(input.startDate))
+      ? String(input.startDate)
+      : DEFAULT_PLAN.startDate,
     days: clamp(input.days, 1, 30, DEFAULT_PLAN.days),
     travellers: clamp(input.travellers, 1, 12, DEFAULT_PLAN.travellers),
     style,
@@ -240,3 +251,22 @@ export const formatKes = (value) =>
 
 export const formatUsd = (value) =>
   `≈ $${Math.round((Number(value) || 0) / USD_RATE).toLocaleString('en-US')}`
+
+export function parseIsoDate(value) {
+  if (typeof value !== 'string') return null
+  const [year, month, day] = value.split('-').map(Number)
+  if (!year || !month || !day) return null
+  const date = new Date(year, month - 1, day)
+  return Number.isNaN(date.getTime()) ? null : date
+}
+
+// Trip dates are inclusive: a four-day trip starting on the 22nd ends on the 25th.
+export function planDates(plan) {
+  const start = parseIsoDate(plan.startDate) || new Date()
+  const end = new Date(start)
+  end.setDate(end.getDate() + Math.max(Number(plan.days) - 1, 0))
+  return { start, end }
+}
+
+export const formatShortDate = (date) =>
+  date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
